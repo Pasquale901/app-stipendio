@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Netto in divisa</title>
+<meta name="claude:search" content="App in italiano che stima lo stipendio netto mensile del personale non dirigente della Polizia di Stato. Si scelgono qualifica e anzianità, si inseriscono straordinari e servizi del mese e si legge il netto con ogni voce spiegata. Fascia blu con il risultato, pulsanti più e meno. Calcolatore busta paga, stipendio netto, cedolino.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12326b">
+<meta name="apple-mobile-web-app-title" content="Netto in divisa">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1424);--ink:light-dark(#14203a,#eaf0fb);--soft:light-dark(#56617a,#a9b5cc);--line:light-dark(#d9dfeb,#2a3650);--field:light-dark(#eef2fa,#18233a);--band:light-dark(#12326b,#0a2352);--red:light-dark(#a6192e,#ff8a98)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:18px 0 22px}
+.w{max-width:680px;margin:auto;padding-inline:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:17px;margin:0;font-weight:650}
+header input{background:#ffffff1f;color:#fff;border:0;color-scheme:dark}
+#net{font-size:clamp(46px,15vw,68px);line-height:1.05;font-weight:750;font-variant-numeric:tabular-nums;margin:18px 0 2px}
+#sub{margin:0;color:#d3def5}
+nav{display:flex;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+nav .w{display:flex;width:100%}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--soft);font-family:inherit;font-weight:600;font-size:15px;min-height:50px}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+main{padding-block:20px 48px}
+h2{font-size:20px;margin:26px 0 6px}h2:first-child{margin-top:0}
+p{margin:6px 0 12px}.s{color:var(--soft);font-size:14px}
+.r{display:flex;align-items:center;gap:12px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}
+.r>span:first-child,.r>label{flex:1}.r small{display:block;color:var(--soft);font-size:13px}
+.st{display:flex;align-items:center;gap:4px;flex:none}
+.st button{width:44px;height:44px;border-radius:50%;border:0;background:var(--field);color:var(--ink);font-size:22px}
+input,select{font-family:inherit;font-size:16px;line-height:1.2;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--ink);padding:0 10px}
+.st input{width:58px;text-align:center;padding:0}
+.f{display:block;margin:0 0 14px}.f>span{display:block;font-weight:600;margin-bottom:4px}.f input,.f select{width:100%}
+.n{width:96px;text-align:right}
+.v{font-variant-numeric:tabular-nums;white-space:nowrap}.neg{color:var(--red)}.tot{font-weight:700;border-bottom:2px solid var(--ink)}
+.act{min-height:46px;border:0;border-radius:10px;background:var(--band);color:#fff;font-family:inherit;font-weight:600;font-size:16px;padding:0 18px}
+.lk{background:none;color:var(--red);padding-inline:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--red)}
+[hidden]{display:none!important}
+</style></head><body>
+<header><div class="w"><div class="top"><h1>Netto in divisa</h1><input id="mese" type="month" aria-label="Mese"></div>
+<div id="net" aria-live="polite">0 €</div><p id="sub"></p></div></header>
+<nav><div class="w" role="tablist"><button role="tab" id="t-mese">Servizi</button><button role="tab" id="t-voci">Calcolo</button><button role="tab" id="t-prof">Profilo</button></div></nav>
+<main class="w">
+<section id="p-mese"><h2>Cosa ti pagano questo mese</h2><p class="s">Gli straordinari e le indennità possono arrivare circa due mesi dopo il servizio: inserisci quelli che ti aspetti in questo cedolino.</p><div id="acc"></div>
+<label class="r"><span>Aggiungi la tredicesima<small>Di solito a dicembre</small></span><input type="checkbox" id="tred"></label>
+<p><button class="act lk" id="zero">Azzera il mese</button></p></section>
+<section id="p-voci" hidden><h2>Dal lordo al netto</h2><div id="voci"></div><p class="s">Stima non ufficiale: fa fede solo il cedolino NoiPA. Sono escluse le voci non elencate, gli arretrati e i conguagli di fine anno e di febbraio. Importi 2027, controllati il 28 dicembre 2026.</p><p><button class="act" id="copia">Copia il riepilogo</button></p></section>
+<section id="p-prof" hidden><h2>Il tuo profilo</h2>
+<label class="f"><span>Qualifica</span><select id="q"></select></label>
+<label class="f"><span>Anni di servizio</span><select id="anni"><option value="0">Meno di 17</option><option value="1">Da 17 a 26</option><option value="2">Da 27 a 31</option><option value="3">32 o più</option></select></label>
+<label class="f"><span>Media mensile di straordinari e indennità, lordi (€)</span><input id="media" inputmode="decimal"></label>
+<p class="s">Serve a stimare le detrazioni, che dipendono dal reddito di tutto l'anno. Se la lasci vuota, uso i servizi del mese.</p>
+<label class="f"><span>Addizionali regionale e comunale del mese (€)</span><input id="add" inputmode="decimal"></label>
+<label class="f"><span>Altre detrazioni del mese, per esempio familiari (€)</span><input id="det" inputmode="decimal"></label>
+<label class="f"><span>Altre trattenute: sindacato, prestiti (€)</span><input id="trat" inputmode="decimal"></label>
+<p class="s">Trovi questi tre importi sull'ultimo cedolino. Le addizionali e alcune ritenute hanno una scadenza: controlla quali valgono ancora nel mese scelto.</p>
+<h2>Importi delle indennità</h2><p class="s">Valori lordi. Quelli con "da confermare" vanno confrontati con il cedolino: se sono diversi, correggili qui.</p><div id="imp"></div>
+<p><button class="act lk" id="rip">Ripristina gli importi iniziali</button></p>
+<p class="s">I dati restano solo su questo dispositivo. App indipendente, non collegata alla Polizia di Stato né al Ministero dell'Interno.</p></section>
+</main>
+<script id="calc">
+// TABELLE 2027. A ogni rinnovo o legge di bilancio si cambia solo questo blocco.
+const T={punto:207.51,
+// nome, parametro, indennità pensionabile mensile, gruppo assegno funzionale, straordinario [feriale, notturno o festivo, notturno festivo]
+q:[["Agente",105.25,648.56,"a",12.77,14.45,16.67],["Agente scelto",108.5,687.28,"a",13.17,14.90,17.19],["Assistente",112,739.89,"a",13.59,15.37,17.73],["Assistente capo",116.5,808.57,"a",14.13,15.98,18.44],["Assistente capo con 5 anni",117,808.57,"a",14.20,16.06,18.53],["Assistente capo coordinatore",121.5,808.57,"a",14.74,16.67,19.23],
+["Vice sovrintendente",116.75,888.42,"s",14.17,16.03,18.50],["Sovrintendente",121.5,892.60,"s",14.74,16.67,19.23],["Sovrintendente capo",124.25,945.81,"s",15.07,17.05,19.67],["Sovrintendente capo con 4 anni",125.75,945.81,"s",15.26,17.26,19.91],["Sovrintendente capo coordinatore",131,945.81,"s",15.89,17.97,20.73],
+["Vice ispettore",124.75,920.43,"i",15.13,17.11,19.74],["Ispettore",131,950.24,"i",15.89,17.97,20.73],["Ispettore capo",133.5,980.69,"i",16.20,18.32,21.14],["Ispettore superiore",137.5,1024.63,"i",16.68,18.87,21.77],["Ispettore superiore con 8 anni",140,1024.63,"i",16.98,19.21,22.16],["Sostituto commissario",143.5,1036.69,"i",17.41,19.69,22.71],["Sostituto commissario coordinatore",148,1036.69,"i",17.95,20.30,23.42],
+["Vice commissario",136.75,1006.79,"c",16.59,18.76,21.65],["Commissario",148,1048.04,"c",17.95,20.30,23.42],["Commissario capo",150.5,1058.88,"k",18.26,20.65,23.82]],
+af:{a:[0,1448.40,2949.83,3392.30],s:[0,1800.20,3018.20,3470.98],i:[0,1829.40,3070.50,3531.03],c:[0,2153.50,3231.70,3716.51],k:[0,2770.90,5144.10,5915.67]},
+// chiave, nome, unità, importo, da confermare
+ind:[["est","Servizi esterni","turni",6,0],["not","Presenza notturna","ore",4.30,0],["fes","Presenza festiva","turni",14,0],["sup","Festività particolari","giorni",40,0],["ops","Ordine pubblico in sede","turni",13,0],["opr","Ordine pubblico fuori sede senza pernotto","turni",18.20,0],["opf","Ordine pubblico fuori sede","turni",26,0],["com","Compensazione riposo lavorato","giorni",12,0],["cts","Controllo del territorio, sera","turni",5,0],["ctn","Controllo del territorio, notte","turni",10,0],["rep","Reperibilità","turni",17.50,1],["cam","Cambio turno","volte",8.70,1]],
+pens:.088,cred:.0035,tfs:.02,magg:.15,scag:[[28000,.23],[50000,.33],[Infinity,.43]]};
+const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
+const aliq=x=>T.scag.find(([l])=>x<=l)[1];
+const irpef=x=>{let t=0,p=0;for(const[l,a]of T.scag){t+=Math.max(0,Math.min(x,l)-p)*a;p=l}return t};
+const detLav=R=>(R<=15000?1955:R<=28000?1910+1190*(28000-R)/13000:R<=50000?1910*(50000-R)/22000:0)+(R>25000&&R<=35000?65:0);
+const detCuneo=R=>R<=20000||R>40000?0:R<=32000?1000:1000*(40000-R)/8000;
+function calcola(p,m,imp={}){
+ const q=T.q[p.q],stip=r2(q[1]*T.punto/12),ip=q[2],af=r2(T.af[q[3]][p.anni]/12),fisso=r2(stip+ip+af),comp=[["Stipendio",stip],["Indennità pensionabile",ip]];
+ if(af)comp.push(["Assegno funzionale",af]);
+ let acc=0;[["sf","Straordinario feriale",4],["sn","Straordinario notturno o festivo",5],["sx","Straordinario notturno festivo",6]].forEach(([k,n,i])=>{const v=r2((m[k]||0)*q[i]);if(v){comp.push([n,v]);acc+=v}});
+ for(const[k,n,,d]of T.ind){const v=r2((m[k]||0)*(imp[k]??d));if(v){comp.push([n,v]);acc+=v}}
+ acc=r2(acc);const tred=m.tred?fisso:0;if(tred)comp.push(["Tredicesima",tred]);
+ const mens=1+(tred?1:0),pc=T.pens+T.cred,pens=r2((fisso*mens+acc)*T.pens),cred=r2((fisso*mens+acc)*T.cred),tfs=r2((stip+af)*T.tfs*mens);
+ // maggiorazione figurativa: 15% dello stipendio, soggetta agli stessi contributi
+ const magg=r2(stip*T.magg*pc);
+ const impT=fisso*(1-pc)-(stip+af)*T.tfs,impF=impT-magg,impA=acc*(1-pc),R=impF*13+(p.media||acc)*(1-pc)*12;
+ // fisso: scaglioni riportati a mese; accessorio e tredicesima: aliquota massima raggiunta nell'anno, come sul cedolino
+ const lorda=r2(irpef(impF*12)/12+(impA+(tred?impT:0))*aliq(R)),dl=r2(detLav(R)/12),dc=r2(detCuneo(R)/12),da=p.det||0,netta=r2(Math.max(0,lorda-dl-dc-da));
+ const lordo=r2(fisso+acc+tred),netto=r2(lordo-pens-cred-magg-tfs-netta-(p.add||0)-(p.trat||0));
+ return{comp,lordo,fisso,acc,pens,cred,magg,tfs,lorda,dl,dc,da,netta,R,netto}}
+</script>
+<script>{
+const $=i=>document.getElementById(i),eur=x=>x.toLocaleString("it-IT",{style:"currency",currency:"EUR",useGrouping:"always"}),K="nettoindivisa.v1";
+const num=s=>{const x=parseFloat(String(s).replace(",","."));return x>0?x:0};
+const d=new Date(),ora=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+let S={p:{q:0,anni:0,media:0,add:0,det:0,trat:0},imp:{},mesi:{},mese:ora<"2027-01"?"2027-01":ora,tab:"mese"},ris;
+const RIGHE=()=>[["sf","Straordinario feriale","ore",T.q[S.p.q][4]],["sn","Straordinario notturno o festivo","ore",T.q[S.p.q][5]],["sx","Straordinario notturno festivo","ore",T.q[S.p.q][6]],...T.ind.map(([k,n,u,v])=>[k,n,u,S.imp[k]??v])];
+const M=()=>S.mesi[S.mese]??={};
+const salva=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
+const riga=(n,v,c="")=>`<div class="r ${c}"><span>${n}</span><span class="v">${v}</span></div>`;
+function conta(){ris=calcola(S.p,M(),S.imp);const r=ris;$("net").textContent=eur(r.netto);$("sub").textContent=`netto stimato, su ${eur(r.lordo)} lordi`;
+ const m=x=>"−"+eur(x);
+ $("voci").innerHTML=r.comp.map(([n,v])=>riga(n,eur(v))).join("")+riga("Totale lordo",eur(r.lordo),"tot")
+ +riga("Contributo pensione 8,80%",m(r.pens),"neg")+riga("Fondo credito 0,35%",m(r.cred),"neg")+riga("Contributi sulla maggiorazione del 15%",m(r.magg),"neg")+riga("Buonuscita (TFS), 2,50% sull'80%",m(r.tfs),"neg")
+ +riga("IRPEF prima delle detrazioni",m(r.lorda),"neg")+riga("Detrazione lavoro dipendente",eur(r.dl))+(r.dc?riga("Detrazione taglio del cuneo",eur(r.dc)):"")+(r.da?riga("Altre detrazioni",eur(r.da)):"")
+ +(S.p.add?riga("Addizionali",m(S.p.add),"neg"):"")+(S.p.trat?riga("Altre trattenute",m(S.p.trat),"neg"):"")+riga("Netto stimato",eur(r.netto),"tot");salva()}
+function disegna(){
+ $("mese").value=S.mese;$("tred").checked=!!M().tred;
+ $("acc").innerHTML=RIGHE().map(([k,n,u,v])=>`<div class="r"><label for="a-${k}">${n}<small>${eur(v)} lordi, in ${u}</small></label><span class="st"><button data-k="${k}" data-d="-1" aria-label="Meno ${n}">−</button><input id="a-${k}" data-k="${k}" inputmode="decimal" value="${String(M()[k]||0).replace(".",",")}"><button data-k="${k}" data-d="1" aria-label="Più ${n}">+</button></span></div>`).join("");
+ $("q").value=S.p.q;$("anni").value=S.p.anni;for(const k of["media","add","det","trat"])$(k).value=S.p[k]?String(S.p[k]).replace(".",","):"";
+ $("imp").innerHTML=T.ind.map(([k,n,,v,c])=>`<div class="r"><label for="i-${k}">${n}${c?"<small>da confermare</small>":""}</label><input class="n" id="i-${k}" data-i="${k}" inputmode="decimal" value="${(S.imp[k]??v).toFixed(2).replace(".",",")}"></div>`).join("");
+ for(const t of["mese","voci","prof"]){$("p-"+t).hidden=S.tab!==t;$("t-"+t).setAttribute("aria-selected",S.tab===t)}
+ conta()}
+$("q").innerHTML=T.q.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join("");
+for(const t of["mese","voci","prof"])$("t-"+t).onclick=()=>{S.tab=t;disegna()};
+$("acc").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;M()[k]=Math.max(0,(M()[k]||0)+ +b.dataset.d);$("a-"+k).value=String(M()[k]).replace(".",",");conta()};
+$("acc").oninput=e=>{M()[e.target.dataset.k]=num(e.target.value);conta()};
+$("tred").onchange=e=>{M().tred=e.target.checked;conta()};
+$("mese").onchange=e=>{if(e.target.value)S.mese=e.target.value;disegna()};
+$("zero").onclick=()=>{S.mesi[S.mese]={};disegna()};
+$("q").onchange=e=>{S.p.q=+e.target.value;disegna()};$("anni").onchange=e=>{S.p.anni=+e.target.value;conta()};
+for(const k of["media","add","det","trat"])$(k).oninput=e=>{S.p[k]=num(e.target.value);conta()};
+$("imp").oninput=e=>{S.imp[e.target.dataset.i]=num(e.target.value);conta()};$("imp").addEventListener("change",disegna);
+$("rip").onclick=()=>{S.imp={};disegna()};
+$("copia").onclick=async e=>{const t=[...document.querySelectorAll("#voci .r")].map(r=>[...r.children].map(c=>c.textContent).join(": ")).join("\n");try{await navigator.clipboard.writeText(`Stima ${S.mese}, ${T.q[S.p.q][0]}\n`+t);e.target.textContent="Copiato"}catch{e.target.textContent="Copia non riuscita"}setTimeout(()=>e.target.textContent="Copia il riepilogo",1800)};
+const avvia=x=>{try{x=x?.p?x:JSON.parse(localStorage.getItem(K))}catch{}if(x?.p)S={...S,...x,p:{...S.p,...x.p}};disegna()};
+const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(avvia):avvia();
+if("serviceWorker"in navigator&&!window.claude&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}</script></body></html>
