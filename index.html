@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Netto in divisa</title>
+<script>if(/^#(invite|recovery)_token=/.test(location.hash))location.replace("/accesso"+location.hash)</script>
 <meta name="claude:search" content="App in italiano che stima lo stipendio netto mensile del personale non dirigente della Polizia di Stato. Si scelgono qualifica e anzianità, si inseriscono straordinari e servizi del mese e si legge il netto con ogni voce spiegata. Fascia blu con il risultato, pulsanti più e meno. Calcolatore busta paga, stipendio netto, cedolino.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#12326b">
@@ -77,7 +78,8 @@ dialog{width:100%;max-width:680px;max-height:88dvh;margin:auto auto 0;border:0;b
 <p class="s">Trovi questi tre importi sull'ultimo cedolino. Le addizionali e alcune ritenute hanno una scadenza: controlla quali valgono ancora nel mese scelto.</p>
 <h2>Importi delle indennità</h2><p class="s">Valori lordi. Se sul cedolino trovi importi diversi, correggili qui.</p><div id="imp"></div>
 <p><button class="act lk" id="rip">Ripristina gli importi iniziali</button></p>
-<p class="s">I dati restano solo su questo dispositivo. App indipendente, non collegata alla Polizia di Stato né al Ministero dell'Interno.</p></section>
+<p id="uscita" hidden><button class="act lk" id="esci">Esci dall'account</button></p>
+<p class="s">Profilo e turni restano solo su questo dispositivo. App indipendente, non collegata alla Polizia di Stato né al Ministero dell'Interno.</p></section>
 </main>
 <dialog id="dg" aria-labelledby="dt"></dialog>
 <script id="calc">
@@ -261,5 +263,8 @@ const avvia=x=>{try{x=x?.p?x:JSON.parse(localStorage.getItem(K))}catch{}if(x?.p)
  // dati salvati prima dei turni: gli zeri non devono coprire le quantità del calendario
  if(!x.c)for(const m of Object.values(S.mesi))for(const k in m)if(!m[k])delete m[k]}disegna()};
 const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(avvia):avvia();
-if("serviceWorker"in navigator&&!window.claude&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(!window.claude&&location.protocol==="https:"){
+ navigator.serviceWorker?.register("sw.js").catch(()=>{});
+ // l'uscita toglie anche la copia dell'app per l'uso senza internet; profilo e turni restano sul telefono
+ $("uscita").hidden=false;$("esci").onclick=async e=>{try{const r=await fetch("/accesso/esci",{method:"POST"});if(!r.ok)throw 0;for(const k of await caches.keys())await caches.delete(k);location.replace("/")}catch{e.target.textContent="Uscita non riuscita, riprova"}}}
 }</script></body></html>

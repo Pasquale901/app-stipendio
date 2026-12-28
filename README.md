@@ -4,6 +4,7 @@ App web che stima lo stipendio netto mensile del personale non dirigente della P
 
 - `index.html`: tutta l'app. Gli importi stanno nel blocco `T`: a ogni rinnovo di contratto o legge di bilancio si aggiorna solo quello.
 - Turni: il calendario ripete la quinta (sera, pomeriggio, mattina, notte, riposo) e porta straordinario e indennità di ogni mese nel cedolino di due mesi dopo (`T.ritardo`). Regole nel blocco `CALENDARIO`.
+- `netlify/edge-functions/accesso.js`: accesso a inviti con Netlify Identity. Senza un account valido risponde solo la pagina di accesso.
 - `sw.js`: fa funzionare l'app senza internet.
 - `manifest.webmanifest` e `icon-*.png`: nome e icona per la schermata Home.
 
