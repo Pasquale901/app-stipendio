@@ -1,100 +1,53 @@
-// Accesso a inviti. Fa passare solo chi ha un account Netlify Identity (registrazione "Invite only").
-// Controlla la sessione a ogni apertura: chi viene tolto dagli utenti non entra più.
-const ANNO = 60 * 60 * 24 * 365;
-const TOKEN = "__Host-netto-token", RINNOVO = "__Host-netto-rinnovo";
+// Accesso a inviti. Ogni persona ha un codice personale; qui c'è solo l'impronta SHA-256, da cui il codice non si ricava.
+// Per togliere una persona si cancella la sua riga: alla prossima apertura con internet non entra più.
+// Non scrivere qui nomi o codici. Nuovo invito: codice casuale di 16 caratteri, impronta di "netto-in-divisa:" + codice.
+const INVITI = new Set([
+  "d58c1bea9086d2302a8a22f18684fe7ce8904bd706f7ade169ce809d6b320969", // 1, proprietario
+  "eb9a3e3d281b5c3bb0245e09356d8303a46f7368b1312291b584117b0376a125", // 2
+  "6302c47de553d24fd808b569ae25e7f74573c1da09c9a6cfe038e1c2efff4453", // 3
+  "0dd7ddfa1408c4fd19327a03f829d14efa76b56fc8b88207dc14d140a77060ee", // 4
+  "08d5bf374d44e3111efc510139fc9f425ec934d28800d7efd4fb2b8c7595cb3a", // 5
+  "aca0b2b64a09835e4039d989c833e5c543300b6a0b736458decc52d69c5f8d95", // 6
+]);
+const BISCOTTO = "__Host-netto-invito", ANNO = 60 * 60 * 24 * 365;
 const COMUNI = { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "x-frame-options": "DENY", "referrer-policy": "no-referrer" };
 
-const biscotto = (nome, valore, durata = ANNO) => `${nome}=${valore}; Path=/; Max-Age=${durata}; Secure; HttpOnly; SameSite=Lax`;
-const leggi = (req, nome) => (req.headers.get("cookie") || "").split(/;\s*/).find((c) => c.startsWith(nome + "="))?.slice(nome.length + 1);
-const sessione = (t) => [biscotto(TOKEN, t.access_token), biscotto(RINNOVO, t.refresh_token)];
-const CHIUSA = [biscotto(TOKEN, "", 0), biscotto(RINNOVO, "", 0)];
+const biscotto = (valore, durata = ANNO) => `${BISCOTTO}=${valore}; Path=/; Max-Age=${durata}; Secure; HttpOnly; SameSite=Lax`;
+const leggi = (req) => (req.headers.get("cookie") || "").split(/;\s*/).find((c) => c.startsWith(BISCOTTO + "="))?.slice(BISCOTTO.length + 1) || "";
+const pulisci = (codice) => String(codice || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 
-function risposta(corpo, stato, tipo, biscotti = []) {
-  const h = new Headers({ ...COMUNI, "content-type": tipo });
-  for (const b of biscotti) h.append("set-cookie", b);
-  return new Response(corpo, { status: stato, headers: h });
+async function valido(codice) {
+  if (codice.length !== 16) return false;
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("netto-in-divisa:" + codice));
+  return INVITI.has([...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join(""));
 }
-const json = (o, stato = 200, biscotti) => risposta(JSON.stringify(o), stato, "application/json; charset=utf-8", biscotti);
-const pagina = (stato, biscotti) => risposta(PAGINA, stato, "text/html; charset=utf-8", biscotti);
-
-// Identity risponde sullo stesso dominio dell'app
-const servizio = (req) => {
-  const base = new URL("/.netlify/identity", req.url).href;
-  return (percorso, opzioni = {}) => fetch(base + percorso, opzioni);
-};
-const conJson = (metodo, dati, token) => ({ method: metodo, headers: { "content-type": "application/json", ...(token && { authorization: `Bearer ${token}` }) }, body: JSON.stringify(dati) });
-const chiedeToken = (chiama, dati) => chiama("/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(dati).toString() });
-
-// Restituisce { ok, biscotti }. Se il servizio non risponde lancia un errore: nel dubbio non si entra.
-async function controlla(req, chiama) {
-  const token = leggi(req, TOKEN), rinnovo = leggi(req, RINNOVO);
-  const utente = (t) => chiama("/user", { headers: { authorization: `Bearer ${t}` } });
-  if (token) {
-    const r = await utente(token);
-    if (r.ok) return { ok: true, biscotti: [] };
-    if (r.status >= 500) throw new Error("Identity non disponibile");
-  }
-  if (!rinnovo) return { ok: false, biscotti: [] };
-  const r = await chiedeToken(chiama, { grant_type: "refresh_token", refresh_token: rinnovo });
-  if (r.status >= 500 || r.status === 429) throw new Error("Identity non disponibile");
-  if (!r.ok) return { ok: false, biscotti: CHIUSA };
-  const nuovo = await r.json(), u = await utente(nuovo.access_token);
-  if (u.status >= 500) throw new Error("Identity non disponibile");
-  return u.ok ? { ok: true, biscotti: sessione(nuovo) } : { ok: false, biscotti: CHIUSA };
+function risposta(corpo, stato, tipo, cookie) {
+  return new Response(corpo, { status: stato, headers: { ...COMUNI, "content-type": tipo + "; charset=utf-8", ...(cookie && { "set-cookie": cookie }) } });
 }
+const json = (o, stato = 200, cookie) => risposta(JSON.stringify(o), stato, "application/json", cookie);
 
-async function azione(req, chiama, nome) {
+async function azione(req, nome) {
   if (req.method !== "POST" || req.headers.get("origin") !== new URL(req.url).origin) return json({ errore: "Richiesta non valida." }, 403);
-  if (nome === "esci") {
-    const token = leggi(req, TOKEN);
-    if (token) await chiama("/logout", { method: "POST", headers: { authorization: `Bearer ${token}` } }).catch(() => {});
-    return json({ ok: true }, 200, CHIUSA);
-  }
-  let d;
-  try { d = await req.json(); } catch { return json({ errore: "Richiesta non valida." }, 400); }
-  const email = String(d.email || "").trim().toLowerCase(), password = String(d.password || ""), codice = String(d.codice || "");
-  if (nome === "entra") {
-    const r = await chiedeToken(chiama, { grant_type: "password", username: email, password });
-    if (r.ok) return json({ ok: true }, 200, sessione(await r.json()));
-    return r.status === 429 || r.status >= 500 ? json({ errore: "Servizio occupato. Riprova tra qualche minuto." }, 503) : json({ errore: "Email o password non corrette." }, 401);
-  }
-  if (nome === "dimenticata") {
-    const r = await chiama("/recover", conJson("POST", { email }));
-    if (r.status === 429) return json({ errore: "Hai già chiesto un'email da poco. Riprova tra 15 minuti." }, 429);
-    if (r.status >= 500) return json({ errore: "Servizio occupato. Riprova tra qualche minuto." }, 503);
-    // stessa risposta anche se l'email non esiste, per non rivelare chi è iscritto
-    return json({ ok: true });
-  }
-  if (nome === "invito" || nome === "nuova") {
-    if (password.length < 10) return json({ errore: "La password deve avere almeno 10 caratteri." }, 400);
-    const scaduto = json({ errore: "Il link è scaduto o è già stato usato. Se hai già una password, entra con quella; altrimenti chiedi un nuovo link." }, 400);
-    const r = await chiama("/verify", conJson("POST", nome === "invito" ? { token: codice, password, type: "signup" } : { token: codice, type: "recovery" }));
-    if (!r.ok) return scaduto;
-    const t = await r.json();
-    if (nome === "nuova" && !(await chiama("/user", conJson("PUT", { password }, t.access_token))).ok) return json({ errore: "Password non cambiata. Chiedi un nuovo link." }, 400);
-    return json({ ok: true }, 200, sessione(t));
-  }
-  return json({ errore: "Richiesta non valida." }, 404);
+  if (nome === "esci") return json({ ok: true }, 200, biscotto("", 0));
+  if (nome !== "entra") return json({ errore: "Richiesta non valida." }, 404);
+  let codice;
+  try { codice = pulisci((await req.json()).codice); } catch { return json({ errore: "Richiesta non valida." }, 400); }
+  return (await valido(codice)) ? json({ ok: true }, 200, biscotto(codice)) : json({ errore: "Codice non valido. Controllalo o chiedine uno nuovo a chi ti ha invitato." }, 401);
 }
 
 export default async (req, context) => {
-  const chiama = servizio(req), percorso = new URL(req.url).pathname;
-  try {
-    if (percorso.startsWith("/accesso/")) return await azione(req, chiama, percorso.slice(9));
-    if (percorso === "/accesso") return pagina(200);
-    const { ok, biscotti } = await controlla(req, chiama);
-    if (!ok) return pagina(401, biscotti);
-    const r = await context.next(), h = new Headers(r.headers);
-    h.set("cache-control", "private, no-cache");
-    for (const b of biscotti) h.append("set-cookie", b);
-    return new Response(r.body, { status: r.status, headers: h });
-  } catch (e) {
-    console.error("accesso:", e.message);
-    return percorso.startsWith("/accesso/") ? json({ errore: "Servizio non disponibile. Riprova tra poco." }, 503) : pagina(503);
-  }
+  const percorso = new URL(req.url).pathname;
+  if (percorso.startsWith("/accesso/")) return azione(req, percorso.slice(9));
+  if (percorso === "/accesso") return risposta(PAGINA, 200, "text/html");
+  const codice = leggi(req);
+  if (!(await valido(codice))) return risposta(PAGINA, 401, "text/html", codice ? biscotto("", 0) : undefined);
+  const r = await context.next(), h = new Headers(r.headers);
+  h.set("cache-control", "private, no-cache");
+  h.append("set-cookie", biscotto(codice));
+  return new Response(r.body, { status: r.status, headers: h });
 };
 
-export const config = { path: "/*", excludedPath: ["/.netlify/*", "/manifest.webmanifest", "/sw.js", "/icon-180.png", "/icon-192.png", "/icon-512.png"] };
+export const config = { path: "/*", excludedPath: ["/manifest.webmanifest", "/sw.js", "/icon-180.png", "/icon-192.png", "/icon-512.png"] };
 
 const PAGINA = `<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><title>Entra in Netto in divisa</title>
@@ -105,23 +58,16 @@ const PAGINA = `<!DOCTYPE html>
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{background:var(--band);color:#fff;padding:28px 0}.w{max-width:440px;margin:auto;padding-inline:16px}h1{font-size:26px;line-height:1.2;margin:0}header p{margin:6px 0 0;color:#d3def5}
 main{padding-block:24px 48px}label{display:block;font-weight:600;margin-bottom:14px}input{display:block;width:100%;margin-top:4px;font:inherit;font-weight:400;min-height:48px;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--ink);padding:0 12px}
-button{font:inherit;font-weight:600;min-height:48px;border:0;border-radius:10px}#ok{width:100%;background:var(--band);color:#fff}#ok:disabled{opacity:.6}#altro{background:none;color:var(--red);padding:0;margin-top:8px}
-.s{color:var(--soft);font-size:14px}#msg{min-height:24px;margin:12px 0;color:var(--red)}#msg.bene{color:var(--ink)}:focus-visible{outline:3px solid var(--red);outline-offset:2px}[hidden]{display:none!important}
-</style></head><body><header><div class="w"><h1 id="t">Entra</h1><p id="st"></p></div></header>
-<main class="w"><form id="f"><label id="le">Email<input id="e" type="email" autocomplete="username" autocapitalize="none" required></label>
-<label id="lp"><span id="np">Password</span><input id="p" type="password" required></label><button id="ok">Entra</button><p id="msg" role="status"></p></form>
-<button id="altro" type="button">Password dimenticata</button>
-<p class="s">Per farti entrare si conservano sui server di Netlify solo la tua email e i dati del tuo accesso. Profilo, turni e stipendio restano sul tuo telefono.</p></main>
+button{font:inherit;font-weight:600;min-height:48px;border:0;border-radius:10px}#ok{width:100%;background:var(--band);color:#fff}#ok:disabled{opacity:.6}
+.s{color:var(--soft);font-size:14px}#msg{min-height:24px;margin:12px 0;color:var(--red)}:focus-visible{outline:3px solid var(--red);outline-offset:2px}[hidden]{display:none!important}
+</style></head><body><header><div class="w"><h1>Entra</h1><p>L'app è riservata a chi è stato invitato.</p></div></header>
+<main class="w"><form id="f"><label>Codice di invito<input id="c" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" required></label>
+<button id="ok">Entra</button><p id="msg" role="status"></p></form>
+<p class="s">Conserva il codice: quando apri l'app dalla schermata Home per la prima volta può chiedertelo di nuovo. È personale, non passarlo ad altri.</p>
+<p class="s">Non ti chiediamo né nome né email. Profilo, turni e stipendio restano sul tuo telefono.</p></main>
 <script>{
-const $=i=>document.getElementById(i),q=new URLSearchParams(location.hash.slice(1)),invito=q.get("invite_token"),recupero=q.get("recovery_token"),codice=invito||recupero;
-const T={entra:["Entra","L'app è riservata a chi è stato invitato.","Entra","Password dimenticata"],dimenticata:["Password dimenticata","Ti mandiamo un'email con il link per sceglierne una nuova.","Manda l'email","Torna all'accesso"],
-invito:["Benvenuto","Scegli una password di almeno 10 caratteri per attivare il tuo accesso.","Attiva l'accesso","Ho già una password"],nuova:["Nuova password","Scegline una di almeno 10 caratteri.","Salva ed entra","Torna all'accesso"]};
-let m;const mostra=x=>{m=x;const[t,s,b,a]=T[x];$("t").textContent=t;$("st").textContent=s;$("ok").textContent=b;$("altro").textContent=a;const n=x==="invito"||x==="nuova";
-$("le").hidden=n;$("e").required=!n;$("lp").hidden=x==="dimenticata";$("p").required=x!=="dimenticata";$("p").minLength=n?10:0;$("p").autocomplete=n?"new-password":"current-password";$("np").textContent=n?"Nuova password":"Password";$("p").value="";$("msg").textContent=""};
-mostra(invito?"invito":recupero?"nuova":"entra");
-$("altro").onclick=()=>mostra(m==="entra"?"dimenticata":"entra");
-$("f").onsubmit=async e=>{e.preventDefault();$("ok").disabled=true;$("msg").className="";$("msg").textContent="";
-try{const r=await fetch("/accesso/"+m,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:$("e").value,password:$("p").value,codice})}),d=await r.json();
-if(!r.ok)$("msg").textContent=d.errore;else if(m==="dimenticata"){$("msg").className="bene";$("msg").textContent="Se l'email è tra quelle invitate, riceverai il link tra poco. Controlla anche lo spam."}else return location.replace("/")}
-catch{$("msg").textContent="Connessione assente. Riprova."}$("ok").disabled=false}
+const $=i=>document.getElementById(i);$("c").value=new URLSearchParams(location.hash.slice(1)).get("invito")||"";
+$("f").onsubmit=async e=>{e.preventDefault();$("ok").disabled=true;$("msg").textContent="";
+try{const r=await fetch("/accesso/entra",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({codice:$("c").value})});
+if(r.ok)return location.replace("/");$("msg").textContent=(await r.json()).errore}catch{$("msg").textContent="Connessione assente. Riprova."}$("ok").disabled=false}
 }</script></body></html>`;
