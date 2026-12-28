@@ -7,6 +7,6 @@ App web che stima lo stipendio netto mensile del personale non dirigente della P
 - `sw.js`: fa funzionare l'app senza internet.
 - `manifest.webmanifest` e `icon-*.png`: nome e icona per la schermata Home.
 
-Per provarla serve un indirizzo `https`: basta pubblicare questi file così come sono.
+Per usarla fuori da Claude si pubblica su Netlify (`netlify.toml`): a ogni invio su `main` il sito si aggiorna, se il progetto è collegato al repository.
 
 Non caricare qui cedolini o dati personali.
