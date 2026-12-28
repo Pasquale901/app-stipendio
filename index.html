@@ -38,15 +38,31 @@ input,select{font-family:inherit;font-size:16px;line-height:1.2;min-height:44px;
 .lk{background:none;color:var(--red);padding-inline:0}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--red)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal b{font-size:12px;font-weight:600;color:var(--soft);text-align:center}
+.g{min-height:62px;padding:4px 0;border:1px solid var(--line);border-radius:9px;background:none;color:var(--ink);font-family:inherit;font-size:15px;line-height:1.25;overflow:hidden}
+.g i{display:block;font-style:normal;font-size:12px;font-weight:600}.g small{display:block;font-size:11px}.g.fe{color:var(--red)}.g.oggi{box-shadow:inset 0 0 0 2px var(--red)}
+.g.t-s,.g.t-n{background:var(--band);color:#fff;border-color:transparent}.g.t-p,.g.t-m,.g.t-o{background:var(--field)}
+.mm{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.mm h2{margin:0;text-align:center}
+.ic{width:44px;height:44px;border:0;border-radius:50%;background:var(--field);color:var(--ink);font-size:22px}
+dialog{width:100%;max-width:680px;max-height:88dvh;margin:auto auto 0;border:0;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);padding:18px 16px 28px;overflow:auto}dialog::backdrop{background:#0009}
+.tt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.tt button{min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font-family:inherit;font-weight:600;font-size:15px;line-height:1.2}.tt small{display:block;font-weight:400}.tt [aria-pressed=true]{background:var(--band);color:#fff}
+.or{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 [hidden]{display:none!important}
 </style></head><body>
 <header><div class="w"><div class="top"><h1>Netto in divisa</h1><input id="mese" type="month" aria-label="Mese"></div>
 <div id="net" aria-live="polite">0 €</div><p id="sub"></p></div></header>
-<nav><div class="w" role="tablist"><button role="tab" id="t-mese">Servizi</button><button role="tab" id="t-voci">Calcolo</button><button role="tab" id="t-prof">Profilo</button></div></nav>
+<nav><div class="w" role="tablist"><button role="tab" id="t-turni">Turni</button><button role="tab" id="t-mese">Servizi</button><button role="tab" id="t-voci">Calcolo</button><button role="tab" id="t-prof">Profilo</button></div></nav>
 <main class="w">
-<section id="p-mese"><h2>Cosa ti pagano questo mese</h2><p class="s">Gli straordinari e le indennità arrivano di solito due mesi dopo il servizio: inserisci quelli che ti aspetti in questo cedolino.</p><div id="acc"></div>
+<section id="p-turni" hidden><div class="mm"><button class="ic" id="prima" aria-label="Mese precedente">‹</button><h2 id="cm"></h2><button class="ic" id="poi" aria-label="Mese successivo">›</button></div>
+<p class="s" id="guida"></p><div class="cal" id="cal"></div><p><button class="act lk" id="vaioggi">Vai a oggi</button></p>
+<h2>Riepilogo dei turni</h2><div id="somma"></div>
+<h2>Di solito, in ogni turno</h2><p class="s">Quello che spunti qui vale per tutti i turni. Nei singoli giorni puoi cambiarlo.</p>
+<label class="r"><span>Servizio esterno<small>Almeno 3 ore fuori dagli uffici</small></span><input type="checkbox" data-u="est"></label>
+<label class="r"><span>Controllo del territorio<small>Solo sera e notte</small></span><input type="checkbox" data-u="ct"></label>
+<label class="r"><span>Buono pasto quando spetta<small>Togli la spunta se in sede c'è la mensa</small></span><input type="checkbox" data-u="bp"></label></section>
+<section id="p-mese"><h2>Cosa ti pagano questo mese</h2><p class="s" id="origine"></p><div id="acc"></div>
 <label class="r"><span>Aggiungi la tredicesima<small>Di solito a dicembre</small></span><input type="checkbox" id="tred"></label>
-<p><button class="act lk" id="zero">Azzera il mese</button></p></section>
+<p><button class="act lk" id="zero">Cancella le modifiche a mano</button></p></section>
 <section id="p-voci" hidden><h2>Dal lordo al netto</h2><div id="voci"></div><p class="s">Stima non ufficiale: fa fede solo il cedolino NoiPA. Sono escluse le voci non elencate, gli arretrati e i conguagli di fine anno e di febbraio. Importi controllati il 28 dicembre 2026.</p><p><button class="act" id="copia">Copia il riepilogo</button></p></section>
 <section id="p-prof" hidden><h2>Il tuo profilo</h2>
 <label class="f"><span>Contratto</span><select id="contr"><option value="0">Nuovo, importi 2027</option><option value="1">Vecchio, finché NoiPA non aggiorna</option></select></label>
@@ -62,6 +78,7 @@ input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--red)}
 <p><button class="act lk" id="rip">Ripristina gli importi iniziali</button></p>
 <p class="s">I dati restano solo su questo dispositivo. App indipendente, non collegata alla Polizia di Stato né al Ministero dell'Interno.</p></section>
 </main>
+<dialog id="dg" aria-labelledby="dt"></dialog>
 <script id="calc">
 // TABELLE. A ogni rinnovo o legge di bilancio si cambia solo questo blocco.
 // q e punto: DPR 226/2026, importi dal 1° gennaio 2027. vecchio: DPR 53/2025, importi dal 1° gennaio 2024, nello stesso ordine di q.
@@ -81,6 +98,10 @@ carr:[[0,5],[5,10],[10,14],[14,19],[19],[19],[4],[8],[13],[17],[19],[0],[2],[8],
 af:{a:[0,1748.40,2949.83,3392.30],s:[0,1800.20,3018.20,3470.98],i:[0,1829.40,3070.50,3531.03],c:[0,2153.50,3231.70,3716.51],k:[0,2770.90,5144.10,5915.67]},
 // chiave, nome, unità, importo, 1 = pagata una volta l'anno con il FESI (importi FESI 2025)
 ind:[["est","Servizi esterni","turni",6,0],["not","Presenza notturna","ore",4.30,0],["fes","Presenza festiva","turni",14,0],["sup","Festività particolari","giorni",40,0],["ops","Ordine pubblico in sede","turni",13,0],["opr","Ordine pubblico fuori sede senza pernotto","turni",18.20,0],["opf","Ordine pubblico fuori sede","turni",26,0],["com","Compensazione riposo lavorato","giorni",12,0],["cts","Controllo del territorio, sera","turni",5,0],["ctn","Controllo del territorio, notte","turni",10,0],["pro","Produttività collettiva","giorni di presenza",6.63,1],["rep","Reperibilità","turni",17.50,1],["cam","Cambio turno","volte",10,1]],
+// buono pasto: valore in euro, non passa dal cedolino. ritardo: mesi tra il servizio e il cedolino che lo paga
+bp:7,ritardo:2,
+// turni della quinta nell'ordine in cui si ripetono: chiave, nome, inizio, fine
+turni:[["s","Sera",19,24],["p","Pomeriggio",13,19],["m","Mattina",7,13],["n","Notte",0,7],["r","Riposo"]],
 pens:.088,cred:.0035,tfs:.02,magg:.15,scag:[[28000,.23],[50000,.33],[Infinity,.43]]};
 const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
 const aliq=x=>T.scag.find(([l])=>x<=l)[1];
@@ -104,37 +125,124 @@ function calcola(p,m,imp={}){
  const lorda=r2(irpef(impF*12)/12+(impA+(tred?impT:0))*aliq(R)),dl=r2(detLav(R)/12),dc=r2(detCuneo(R)/12),da=p.det||0,netta=r2(Math.max(0,lorda-dl-dc-da));
  const lordo=r2(fisso+acc+tred),netto=r2(lordo-pens-cred-magg-tfs-netta-(p.add||0)-(p.trat||0));
  return{comp,lordo,fisso,acc,pens,cred,magg,tfs,lorda,dl,dc,da,netta,R,netto}}
+// CALENDARIO. Date come testo AAAA-MM-GG, sempre in UTC per evitare salti con l'ora legale.
+const piu=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
+const spostaMese=(m,n)=>{const x=+m.slice(0,4)*12+ +m.slice(5)-1+n;return Math.floor(x/12)+"-"+String(x%12+1).padStart(2,"0")};
+const giorniMese=m=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate();
+const pasqua=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return`${y}-${String(Math.floor(n/31)).padStart(2,"0")}-${String(n%31+1).padStart(2,"0")}`};
+// festività particolari: elenco dell'art. 12 DPR 164/2002
+const particolare=d=>["12-25","12-26","01-01","05-01","06-02","08-15"].includes(d.slice(5))||[0,1].some(n=>piu(pasqua(+d.slice(0,4)),n)===d);
+// 4 ottobre: festivo dal 2026 (legge 151/2025)
+const festivo=d=>new Date(d).getUTCDay()===0||particolare(d)||["01-06","04-25","11-01","12-08"].includes(d.slice(5))||(d.slice(5)==="10-04"&&d>="2026");
+// turno previsto: scelta del giorno, altrimenti l'ultima quinta partita prima di quel giorno
+function turno(c,d){const g=c.gg[d];if(g?.t)return g.t;const q=c.q.filter(x=>x.d<=d).pop();return q&&q.i>=0?T.turni[(q.i+Math.round((Date.parse(d)-Date.parse(q.d))/864e5))%5][0]:""}
+function giorno(c,d){
+ const g=c.gg[d]||{},t=turno(c,d),v={},o={t,g,v,bp:false,ct:"",lavora:false};
+ if(!t)return o;
+ if(g.rep)v.rep=1;
+ if(t==="r"||t==="f"){if(t==="r")for(const k of["sf","sn","sx"])if(g[k])v[k]=g[k];return o}
+ let[,,a,b]=T.turni.find(x=>x[0]===t)||[0,0,g.da??8,g.a??14];if(b<=a)b+=24;
+ const pr=g.pr||0,dp=g.dp||0,Q=.25,notte=h=>{const x=(h+48)%24;return x>=22||x<6},gio=h=>piu(d,Math.floor(h/24));
+ Object.assign(o,{lavora:true,a,b});let n=0;
+ for(let h=a;h<b;h+=Q)if(notte(h))n+=Q;
+ v.not=g.not??n;
+ const st=(x,y)=>{for(let h=x;h<y;h+=Q){const k=["sf","sn","sx"][(notte(h)?1:0)+(festivo(gio(h))?1:0)];v[k]=(v[k]||0)+Q}};
+ st(a-pr,a);st(b,b+dp);
+ // una sola indennità per turno; nelle festività particolari quella da 40 euro al posto della festiva
+ const gg=b>24?[d,piu(d,1)]:[d];if(gg.some(particolare))v.sup=1;else if(gg.some(festivo))v.fes=1;
+ if(g.est??c.u.est)v.est=1;
+ // fasce dell'art. 16 DPR 57/2022: sera 18-24, 19-24, 19-1; notte 0-6, 0-7, 1-7, 22-7
+ const f=a+"-"+b;o.ct=["18-24","19-24","19-25"].includes(f)?"cts":["0-6","0-7","1-7","22-31"].includes(f)?"ctn":"";
+ if(o.ct&&(g.ct??c.u.ct))v[o.ct]=1;
+ if(g.op)v[g.op]=1;for(const k of["com","cam"])if(g[k])v[k]=1;v.pro=1;
+ // buono pasto: in servizio per almeno un'ora oltre le 14 o le 19 (circolare 13 giugno 2001)
+ const x=a-pr,y=b+dp;o.bp=!!(g.bp??(c.u.bp&&((x<=14&&y>=15)||(x<=19&&y>=20))));
+ return o}
+function sommaMese(c,m){const v={};let bp=0,turni=0,pieni=0;for(let i=1;i<=giorniMese(m);i++){const x=giorno(c,m+"-"+String(i).padStart(2,"0"));if(x.t)pieni++;if(x.lavora)turni++;if(x.bp)bp++;for(const k in x.v)v[k]=(v[k]||0)+x.v[k]}return{v,bp,turni,pieni}}
 </script>
 <script>{
 const $=i=>document.getElementById(i),eur=x=>x.toLocaleString("it-IT",{style:"currency",currency:"EUR",useGrouping:"always"}),K="nettoindivisa.v1";
 const num=s=>{const x=parseFloat(String(s).replace(",","."));return x>0?x:0};
 const d=new Date(),ora=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
-let S={p:{q:0,anni:0,serv:0,media:0,add:0,det:0,trat:0},imp:{},mesi:{},mese:ora<"2027-01"?"2027-01":ora,tab:"mese"},ris;
+let S={p:{q:0,anni:0,serv:0,media:0,add:0,det:0,trat:0},imp:{},mesi:{},c:{q:[],gg:{},u:{est:false,ct:false,bp:true}},mese:ora<"2027-01"?"2027-01":ora,tab:"mese"},ris;
 const RIGHE=()=>[["sf","Straordinario feriale","ore",riga2(S.p)[4]],["sn","Straordinario notturno o festivo","ore",riga2(S.p)[5]],["sx","Straordinario notturno festivo","ore",riga2(S.p)[6]],...T.ind.map(([k,n,u,v,f])=>[k,n,u,S.imp[k]??v,f])];
-const M=()=>S.mesi[S.mese]??={};
+const M=()=>S.mesi[S.mese]??={},MC=()=>spostaMese(S.mese,-T.ritardo);
+// dai turni arrivano solo le voci pagate ogni mese; quelle del FESI si pagano una volta l'anno
+const daTurni=()=>{const v=sommaMese(S.c,MC()).v;for(const x of T.ind)if(x[4])delete v[x[0]];return v};
+const E=()=>({...daTurni(),...M()});
+const nomeMese=m=>new Date(m+"-15").toLocaleDateString("it-IT",{month:"long",year:"numeric"}),oggi=`${ora}-${String(d.getDate()).padStart(2,"0")}`;
+const it=x=>x.toLocaleString("it-IT",{maximumFractionDigits:2});
 const salva=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
 const riga=(n,v,c="")=>`<div class="r ${c}"><span>${n}</span><span class="v">${v}</span></div>`;
-function conta(){ris=calcola(S.p,M(),S.imp);const r=ris;$("net").textContent=eur(r.netto);$("sub").textContent=`netto stimato, su ${eur(r.lordo)} lordi, contratto ${S.p.vecchio?"vecchio":"nuovo"}`;
+function conta(){ris=calcola(S.p,E(),S.imp);const r=ris;$("net").textContent=eur(r.netto);$("sub").textContent=`netto stimato di ${nomeMese(S.mese)}, con i servizi di ${nomeMese(MC())}. Lordo ${eur(r.lordo)}, contratto ${S.p.vecchio?"vecchio":"nuovo"}.`;
  const m=x=>"−"+eur(x);
  $("voci").innerHTML=r.comp.map(([n,v])=>riga(n,eur(v))).join("")+riga("Totale lordo",eur(r.lordo),"tot")
  +riga("Contributo pensione 8,80%",m(r.pens),"neg")+riga("Fondo credito 0,35%",m(r.cred),"neg")+riga("Contributi sui sei scatti (15%)",m(r.magg),"neg")+riga("Buonuscita (TFS), 2,50% sull'80%",m(r.tfs),"neg")
  +riga("IRPEF prima delle detrazioni",m(r.lorda),"neg")+riga("Detrazione lavoro dipendente",eur(r.dl))+(r.dc?riga("Detrazione taglio del cuneo",eur(r.dc)):"")+(r.da?riga("Altre detrazioni",eur(r.da)):"")
  +(S.p.add?riga("Addizionali",m(S.p.add),"neg"):"")+(S.p.trat?riga("Altre trattenute",m(S.p.trat),"neg"):"")+riga("Netto stimato",eur(r.netto),"tot");salva()}
 function disegna(){
- $("mese").value=S.mese;$("tred").checked=!!M().tred;
- $("acc").innerHTML=RIGHE().map(([k,n,u,v,f])=>`${k==="pro"?'<h2>Pagate una volta l\'anno</h2><p class="s">Con il fondo FESI, nel 2026 a luglio. Usale solo nel mese in cui arrivano.</p>':""}<div class="r"><label for="a-${k}">${n}<small>${eur(v)} lordi, in ${u}</small></label><span class="st"><button data-k="${k}" data-d="-1" aria-label="Meno ${n}">−</button><input id="a-${k}" data-k="${k}" inputmode="decimal" value="${String(M()[k]||0).replace(".",",")}"><button data-k="${k}" data-d="1" aria-label="Più ${n}">+</button></span></div>`).join("");
+ $("mese").value=S.mese;$("tred").checked=!!M().tred;const e=E(),dt=daTurni();turni();
+ $("origine").textContent=Object.keys(dt).length?`Queste quantità arrivano dai turni di ${nomeMese(MC())}. Se ne cambi una qui, vale quella scritta a mano.`:"Gli straordinari e le indennità arrivano di solito due mesi dopo il servizio. Scrivili qui oppure segna i giorni nella scheda Turni.";
+ $("acc").innerHTML=RIGHE().map(([k,n,u,v,f])=>`${k==="pro"?'<h2>Pagate una volta l\'anno</h2><p class="s">Con il fondo FESI, nel 2026 a luglio. Usale solo nel mese in cui arrivano.</p>':""}<div class="r"><label for="a-${k}">${n}<small>${eur(v)} lordi, in ${u}${dt[k]&&M()[k]!==undefined&&M()[k]!==dt[k]?`. Dai turni: ${it(dt[k])}`:""}</small></label><span class="st"><button data-k="${k}" data-d="-1" aria-label="Meno ${n}">−</button><input id="a-${k}" data-k="${k}" inputmode="decimal" value="${String(e[k]||0).replace(".",",")}"><button data-k="${k}" data-d="1" aria-label="Più ${n}">+</button></span></div>`).join("");
  qualifiche();$("contr").value=S.p.vecchio?1:0;if(document.activeElement!==$("serv"))$("serv").value=S.p.serv;for(const k of["media","add","det","trat"])$(k).value=S.p[k]?String(S.p[k]).replace(".",","):"";
- $("imp").innerHTML=T.ind.map(([k,n,,v,c])=>`<div class="r"><label for="i-${k}">${n}${c?"<small>con il FESI</small>":""}</label><input class="n" id="i-${k}" data-i="${k}" inputmode="decimal" value="${(S.imp[k]??v).toFixed(2).replace(".",",")}"></div>`).join("");
- for(const t of["mese","voci","prof"]){$("p-"+t).hidden=S.tab!==t;$("t-"+t).setAttribute("aria-selected",S.tab===t)}
+ $("imp").innerHTML=T.ind.map(([k,n,,v,c])=>`<div class="r"><label for="i-${k}">${n}${c?"<small>con il FESI</small>":""}</label><input class="n" id="i-${k}" data-i="${k}" inputmode="decimal" value="${(S.imp[k]??v).toFixed(2).replace(".",",")}"></div>`).join("")+`<div class="r"><label for="i-bp">Buono pasto<small>fuori dal cedolino</small></label><input class="n" id="i-bp" data-i="bp" inputmode="decimal" value="${(S.imp.bp??T.bp).toFixed(2).replace(".",",")}"></div>`;
+ for(const t of["turni","mese","voci","prof"]){$("p-"+t).hidden=S.tab!==t;$("t-"+t).setAttribute("aria-selected",S.tab===t)}
  conta()}
+function turni(){
+ const m=MC(),n=giorniMese(m),x=sommaMese(S.c,m),NT={o:"Altro",f:"Assente"};let h=["lun","mar","mer","gio","ven","sab","dom"].map(g=>`<b>${g}</b>`).join("");
+ $("cm").textContent=nomeMese(m);
+ $("guida").textContent=S.c.q.length?"Tocca un giorno per aggiungere straordinario e servizi.":"Tocca un giorno, scegli il turno che fai e poi «Fai partire la quinta da qui». Gli altri giorni si riempiono da soli.";
+ for(let i=1;i<=n;i++){const d=m+"-"+String(i).padStart(2,"0"),g=giorno(S.c,d),t=g.t,nome=T.turni.find(q=>q[0]===t)?.[1]||NT[t]||"",st=["sf","sn","sx"].reduce((a,k)=>a+(g.v[k]||0),0);
+  h+=`<button class="g t-${t} ${festivo(d)&&!"sn".includes(t||"-")?"fe":""} ${d===oggi?"oggi":""}" data-g="${d}" ${i===1?`style="grid-column:${(new Date(d).getUTCDay()+6)%7+1}"`:""} aria-label="${i} ${nomeMese(m)}, ${nome||"nessun turno"}${st?`, ${it(st)} ore di straordinario`:""}">${i}<i>${{p:"Pom.",m:"Matt."}[t]||nome}</i>${st?`<small>+${it(st)} h</small>`:""}</button>`}
+ $("cal").innerHTML=h;
+ const R=RIGHE(),voce=([k,nn,u,v])=>riga(`${nn}<small>${it(x.v[k])} × ${eur(v)}</small>`,eur(r2(x.v[k]*v))),men=R.filter(q=>x.v[q[0]]&&!q[4]),fe=R.filter(q=>x.v[q[0]]&&q[4]),tot=a=>r2(a.reduce((s,q)=>s+r2(x.v[q[0]]*q[3]),0)),vb=S.imp.bp??T.bp;
+ $("somma").innerHTML=x.pieni?riga("Turni di servizio",x.turni)+men.map(voce).join("")+riga(`Lordo dei servizi<small>nel cedolino di ${nomeMese(S.mese)}</small>`,eur(tot(men)),"tot")
+  +riga(`Buoni pasto<small>${x.bp} × ${eur(vb)}, fuori dal cedolino</small>`,eur(r2(x.bp*vb)))+(fe.length?riga(`Quota FESI<small>${fe.map(q=>q[1].toLowerCase()).join(", ")}: pagata una volta l'anno, non è nel netto</small>`,eur(tot(fe))):""):'<p class="s">Nessun turno segnato in questo mese.</p>';
+ for(const b of document.querySelectorAll("[data-u]"))b.checked=!!S.c.u[b.dataset.u]}
+let G;
+function foglio(){
+ const x=giorno(S.c,G),{t,g,v}=x,data=new Date(G).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"}),h=n=>String(n%24).padStart(2,"0"),y=$("dg").scrollTop;
+ const passo=(k,n,s,val)=>`<div class="r"><label for="g-${k}">${n}<small>${s}</small></label><span class="st"><button data-s="${k}" data-d="-1" aria-label="Meno ${n}">−</button><input id="g-${k}" data-s="${k}" inputmode="decimal" value="${String(val||0).replace(".",",")}"><button data-s="${k}" data-d="1" aria-label="Più ${n}">+</button></span></div>`;
+ const spunta=(k,n,s,on)=>`<label class="r"><span>${n}<small>${s}</small></span><input type="checkbox" data-c="${k}" ${on?"checked":""}></label>`;
+ const tipi=[["sf","feriali"],["sn","notturne o festive"],["sx","notturne festive"]].filter(([k])=>v[k]).map(([k,n])=>`${it(v[k])} ${n}`).join(", "),im=k=>eur(S.imp[k]??T.ind.find(q=>q[0]===k)[3]);
+ let c=`<div class="top"><h2 id="dt" style="margin:0">${data}</h2><button class="act" data-x="chiudi">Fatto</button></div>${festivo(G)?`<p class="s">${particolare(G)?"Festività particolare":"Giorno festivo"}</p>`:""}
+ <div class="tt">${[...T.turni,["o","Altro orario"],["f","Assente"]].map(([k,n,a,b])=>`<button data-t="${k}" aria-pressed="${t===k}">${n}<small>${a!==undefined?`${a}-${b}`:k==="f"?"ferie, malattia":k==="o"&&t==="o"?`${x.a}-${x.b%24||24}`:""}</small></button>`).join("")}</div>`;
+ const i=T.turni.findIndex(q=>q[0]===t),parte=S.c.q.some(q=>q.d===G&&q.i===i);
+ if(i>=0)c+=parte?'<p class="s">La quinta parte da questo giorno.</p>':'<p><button class="act" data-x="quinta">Fai partire la quinta da qui</button></p>';
+ if(t==="o")c+=`<div class="or"><label class="f"><span>Inizio</span><select data-o="da">${[...Array(24)].map((_,n)=>`<option value="${n}" ${n===x.a?"selected":""}>${h(n)}:00</option>`).join("")}</select></label><label class="f"><span>Fine</span><select data-o="a">${[...Array(24)].map((_,n)=>`<option value="${n+1}" ${(n+1)%24===x.b%24?"selected":""}>${h(n+1)}:00</option>`).join("")}</select></label></div>`;
+ if(x.lavora)c+=passo("pr","Straordinario prima del turno","ore",g.pr)+passo("dp","Straordinario dopo il turno","ore",g.dp)+(tipi?`<p class="s">Ore pagate come: ${tipi}.</p>`:"")
+  +spunta("est","Servizio esterno",im("est"),v.est)+(x.ct?spunta("ct","Controllo del territorio",im(x.ct),v[x.ct]):"")+spunta("bp","Buono pasto",eur(S.imp.bp??T.bp)+", fuori dal cedolino",x.bp)
+  +`<label class="r"><span>Ordine pubblico<small>Turno di almeno 4 ore</small></span><select data-o="op">${[["","No"],["ops","In sede"],["opr","Fuori, senza pernotto"],["opf","Fuori sede"]].map(([k,n])=>`<option value="${k}" ${k===(g.op||"")?"selected":""}>${n}</option>`).join("")}</select></label>`
+  +passo("not","Ore di presenza notturna","tra le 22 e le 6, calcolate dal turno",v.not)+(v.fes||v.sup?`<p class="s">Aggiunta da sola: ${v.sup?"festività particolare":"presenza festiva"}, ${im(v.sup?"sup":"fes")}.</p>`:"")
+  +spunta("com","Era il mio giorno di riposo",im("com"),v.com)+spunta("cam","Cambio turno",im("cam")+", con il FESI",v.cam);
+ if(t==="r")c+='<p class="s">Se ti richiamano per un turno intero, scegli il turno fatto. Per sole ore di straordinario, scrivile qui.</p>'+passo("sf","Straordinario feriale","ore",g.sf)+passo("sn","Straordinario notturno o festivo","ore",g.sn)+passo("sx","Straordinario notturno festivo","ore",g.sx);
+ if(t&&t!=="f")c+=spunta("rep","Reperibilità",im("rep")+", con il FESI",g.rep);
+ if(S.c.gg[G])c+='<p><button class="act lk" data-x="pulisci">Annulla le modifiche di questo giorno</button></p>';
+ if(S.c.q.length&&t)c+='<p><button class="act lk" data-x="ferma">Ferma la quinta da questo giorno</button></p>';
+ $("dg").innerHTML=c;$("dg").scrollTop=y}
+const gm=()=>S.c.gg[G]??={},agg=()=>{disegna();foglio()};
+$("cal").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;G=b.dataset.g;foglio();$("dg").showModal();$("dg").scrollTop=0};
+$("dg").onclick=e=>{if(e.target===$("dg"))return $("dg").close();const b=e.target.closest("button");if(!b)return;const{t,s,x}=b.dataset;
+ if(t)gm().t=t;
+ else if(s){const v=giorno(S.c,G).v;gm()[s]=Math.max(0,((s==="not"?v.not:gm()[s])||0)+ +b.dataset.d)}
+ else if(x==="chiudi")return $("dg").close();
+ else if(x==="pulisci")delete S.c.gg[G];
+ else{const i=x==="quinta"?T.turni.findIndex(q=>q[0]===turno(S.c,G)):-1;S.c.q=[...S.c.q.filter(q=>q.d<G),{d:G,i}];
+  // la nuova quinta decide i giorni seguenti; ferie e assenze restano
+  for(const k in S.c.gg)if(k>=G&&S.c.gg[k].t!=="f")delete S.c.gg[k].t}
+ agg()};
+$("dg").onchange=e=>{const{s,c,o}=e.target.dataset;if(s)gm()[s]=num(e.target.value);else if(c)gm()[c]=e.target.checked;else if(o)gm()[o]=o==="op"?e.target.value:+e.target.value;agg()};
+for(const[i,n]of[["prima",-1],["poi",1]])$(i).onclick=()=>{S.mese=spostaMese(S.mese,n);disegna()};
+$("vaioggi").onclick=()=>{S.mese=spostaMese(ora,T.ritardo);disegna()};
+for(const b of document.querySelectorAll("[data-u]"))b.onchange=()=>{S.c.u[b.dataset.u]=b.checked;disegna()};
 function qualifiche(){const n=S.p.serv,ok=i=>{const[a,b]=T.carr[i];return n>=a&&(b===undefined||n<b)},op=f=>T.q.map((x,i)=>f(i)?`<option value="${i}">${x[0]}</option>`:"").join("");
  $("q").innerHTML=`<optgroup label="Compatibili con i tuoi anni">${op(ok)}</optgroup><optgroup label="Altre, se la promozione ha avuto tempi diversi">${op(i=>!ok(i))}</optgroup>`;$("q").value=S.p.q;
  const q=S.p.q,succ=q<3?q+1:q===3?5:0;let t="";
  if(!ok(q))t=`Con ${n} anni di servizio di norma non si è ${T.q[q][0]}: controlla la qualifica.`;
  else if(succ){const d=calcola({...S.p,q:succ,media:0},{}).netto-calcola({...S.p,media:0},{}).netto;t=`Passaggio successivo: ${T.q[succ][0]}, di norma a ${T.carr[succ][0]} anni di servizio${succ===5?", salvo motivi ostativi":" e dopo lo scrutinio"}. Senza servizi extra sono circa ${Math.round(d)} € netti in più al mese.`}
  $("avanz").textContent=t}
-for(const t of["mese","voci","prof"])$("t-"+t).onclick=()=>{S.tab=t;disegna()};
-$("acc").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;M()[k]=Math.max(0,(M()[k]||0)+ +b.dataset.d);$("a-"+k).value=String(M()[k]).replace(".",",");conta()};
+for(const t of["turni","mese","voci","prof"])$("t-"+t).onclick=()=>{if(t==="turni"&&!S.c.q.length&&!Object.keys(S.c.gg).length)S.mese=spostaMese(ora,T.ritardo);S.tab=t;disegna()};
+$("acc").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;M()[k]=Math.max(0,(E()[k]||0)+ +b.dataset.d);$("a-"+k).value=String(M()[k]).replace(".",",");conta()};
 $("acc").oninput=e=>{M()[e.target.dataset.k]=num(e.target.value);conta()};
 $("tred").onchange=e=>{M().tred=e.target.checked;conta()};
 $("mese").onchange=e=>{if(e.target.value)S.mese=e.target.value;disegna()};
@@ -147,7 +255,9 @@ for(const k of["media","add","det","trat"])$(k).oninput=e=>{S.p[k]=num(e.target.
 $("imp").oninput=e=>{S.imp[e.target.dataset.i]=num(e.target.value);conta()};$("imp").addEventListener("change",disegna);
 $("rip").onclick=()=>{S.imp={};disegna()};
 $("copia").onclick=async e=>{const t=[...document.querySelectorAll("#voci .r")].map(r=>[...r.children].map(c=>c.textContent).join(": ")).join("\n");try{await navigator.clipboard.writeText(`Stima ${S.mese}, ${T.q[S.p.q][0]}\n`+t);e.target.textContent="Copiato"}catch{e.target.textContent="Copia non riuscita"}setTimeout(()=>e.target.textContent="Copia il riepilogo",1800)};
-const avvia=x=>{try{x=x?.p?x:JSON.parse(localStorage.getItem(K))}catch{}if(x?.p){S={...S,...x,p:{...S.p,...x.p}};S.p.serv=x.p.serv??Math.max([0,17,27,32][S.p.anni],T.carr[S.p.q][0]);S.p.anni=fascia(S.p.serv)}disegna()};
+const avvia=x=>{try{x=x?.p?x:JSON.parse(localStorage.getItem(K))}catch{}if(x?.p){S={...S,...x,p:{...S.p,...x.p}};S.p.serv=x.p.serv??Math.max([0,17,27,32][S.p.anni],T.carr[S.p.q][0]);S.p.anni=fascia(S.p.serv);
+ // dati salvati prima dei turni: gli zeri non devono coprire le quantità del calendario
+ if(!x.c)for(const m of Object.values(S.mesi))for(const k in m)if(!m[k])delete m[k]}disegna()};
 const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(avvia):avvia();
 if("serviceWorker"in navigator&&!window.claude&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 }</script></body></html>
