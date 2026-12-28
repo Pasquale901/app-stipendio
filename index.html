@@ -44,11 +44,12 @@ input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--red)}
 <div id="net" aria-live="polite">0 €</div><p id="sub"></p></div></header>
 <nav><div class="w" role="tablist"><button role="tab" id="t-mese">Servizi</button><button role="tab" id="t-voci">Calcolo</button><button role="tab" id="t-prof">Profilo</button></div></nav>
 <main class="w">
-<section id="p-mese"><h2>Cosa ti pagano questo mese</h2><p class="s">Gli straordinari e le indennità possono arrivare circa due mesi dopo il servizio: inserisci quelli che ti aspetti in questo cedolino.</p><div id="acc"></div>
+<section id="p-mese"><h2>Cosa ti pagano questo mese</h2><p class="s">Gli straordinari e le indennità arrivano di solito due mesi dopo il servizio: inserisci quelli che ti aspetti in questo cedolino.</p><div id="acc"></div>
 <label class="r"><span>Aggiungi la tredicesima<small>Di solito a dicembre</small></span><input type="checkbox" id="tred"></label>
 <p><button class="act lk" id="zero">Azzera il mese</button></p></section>
-<section id="p-voci" hidden><h2>Dal lordo al netto</h2><div id="voci"></div><p class="s">Stima non ufficiale: fa fede solo il cedolino NoiPA. Sono escluse le voci non elencate, gli arretrati e i conguagli di fine anno e di febbraio. Importi 2027, controllati il 28 dicembre 2026.</p><p><button class="act" id="copia">Copia il riepilogo</button></p></section>
+<section id="p-voci" hidden><h2>Dal lordo al netto</h2><div id="voci"></div><p class="s">Stima non ufficiale: fa fede solo il cedolino NoiPA. Sono escluse le voci non elencate, gli arretrati e i conguagli di fine anno e di febbraio. Importi controllati il 28 dicembre 2026.</p><p><button class="act" id="copia">Copia il riepilogo</button></p></section>
 <section id="p-prof" hidden><h2>Il tuo profilo</h2>
+<label class="f"><span>Contratto</span><select id="contr"><option value="0">Nuovo, importi 2027</option><option value="1">Vecchio, finché NoiPA non aggiorna</option></select></label>
 <label class="f"><span>Qualifica</span><select id="q"></select></label>
 <label class="f"><span>Anni di servizio</span><select id="anni"><option value="0">Meno di 17</option><option value="1">Da 17 a 26</option><option value="2">Da 27 a 31</option><option value="3">32 o più</option></select></label>
 <label class="f"><span>Media mensile di straordinari e indennità, lordi (€)</span><input id="media" inputmode="decimal"></label>
@@ -57,37 +58,44 @@ input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--red)}
 <label class="f"><span>Altre detrazioni del mese, per esempio familiari (€)</span><input id="det" inputmode="decimal"></label>
 <label class="f"><span>Altre trattenute: sindacato, prestiti (€)</span><input id="trat" inputmode="decimal"></label>
 <p class="s">Trovi questi tre importi sull'ultimo cedolino. Le addizionali e alcune ritenute hanno una scadenza: controlla quali valgono ancora nel mese scelto.</p>
-<h2>Importi delle indennità</h2><p class="s">Valori lordi. Quelli con "da confermare" vanno confrontati con il cedolino: se sono diversi, correggili qui.</p><div id="imp"></div>
+<h2>Importi delle indennità</h2><p class="s">Valori lordi. Se sul cedolino trovi importi diversi, correggili qui.</p><div id="imp"></div>
 <p><button class="act lk" id="rip">Ripristina gli importi iniziali</button></p>
 <p class="s">I dati restano solo su questo dispositivo. App indipendente, non collegata alla Polizia di Stato né al Ministero dell'Interno.</p></section>
 </main>
 <script id="calc">
-// TABELLE 2027. A ogni rinnovo o legge di bilancio si cambia solo questo blocco.
+// TABELLE. A ogni rinnovo o legge di bilancio si cambia solo questo blocco.
+// q e punto: DPR 226/2026, importi dal 1° gennaio 2027. vecchio: DPR 53/2025, importi dal 1° gennaio 2024, nello stesso ordine di q.
 const T={punto:207.51,
+vecchio:{punto:195.50,ivc:.01,q:[[608.39,12.03,13.62,15.71],[644.71,12.41,14.04,16.20],[694.06,12.80,14.49,16.71],[758.49,13.32,15.07,17.39],[758.49,13.38,15.14,17.46],[758.49,13.89,15.71,18.12],
+[833.39,13.35,15.10,17.42],[837.31,13.89,15.71,18.12],[887.23,14.21,16.07,18.54],[887.23,14.38,16.27,18.77],[887.23,14.97,16.93,19.53],
+[863.42,14.26,16.12,18.60],[891.38,14.97,16.93,19.53],[919.95,15.26,17.26,19.91],[961.16,15.72,17.78,20.51],[961.16,16.00,18.10,20.88],[972.48,16.41,18.56,21.41],[972.48,16.91,19.13,22.07],
+[944.43,15.63,17.68,20.40],[983.12,16.91,19.13,22.07],[993.29,17.21,19.47,22.46]]},
 // nome, parametro, indennità pensionabile mensile, gruppo assegno funzionale, straordinario [feriale, notturno o festivo, notturno festivo]
 q:[["Agente",105.25,648.56,"a",12.77,14.45,16.67],["Agente scelto",108.5,687.28,"a",13.17,14.90,17.19],["Assistente",112,739.89,"a",13.59,15.37,17.73],["Assistente capo",116.5,808.57,"a",14.13,15.98,18.44],["Assistente capo con 5 anni",117,808.57,"a",14.20,16.06,18.53],["Assistente capo coordinatore",121.5,808.57,"a",14.74,16.67,19.23],
 ["Vice sovrintendente",116.75,888.42,"s",14.17,16.03,18.50],["Sovrintendente",121.5,892.60,"s",14.74,16.67,19.23],["Sovrintendente capo",124.25,945.81,"s",15.07,17.05,19.67],["Sovrintendente capo con 4 anni",125.75,945.81,"s",15.26,17.26,19.91],["Sovrintendente capo coordinatore",131,945.81,"s",15.89,17.97,20.73],
 ["Vice ispettore",124.75,920.43,"i",15.13,17.11,19.74],["Ispettore",131,950.24,"i",15.89,17.97,20.73],["Ispettore capo",133.5,980.69,"i",16.20,18.32,21.14],["Ispettore superiore",137.5,1024.63,"i",16.68,18.87,21.77],["Ispettore superiore con 8 anni",140,1024.63,"i",16.98,19.21,22.16],["Sostituto commissario",143.5,1036.69,"i",17.41,19.69,22.71],["Sostituto commissario coordinatore",148,1036.69,"i",17.95,20.30,23.42],
 ["Vice commissario",136.75,1006.79,"c",16.59,18.76,21.65],["Commissario",148,1048.04,"c",17.95,20.30,23.42],["Commissario capo",150.5,1058.88,"k",18.26,20.65,23.82]],
 af:{a:[0,1448.40,2949.83,3392.30],s:[0,1800.20,3018.20,3470.98],i:[0,1829.40,3070.50,3531.03],c:[0,2153.50,3231.70,3716.51],k:[0,2770.90,5144.10,5915.67]},
-// chiave, nome, unità, importo, da confermare
-ind:[["est","Servizi esterni","turni",6,0],["not","Presenza notturna","ore",4.30,0],["fes","Presenza festiva","turni",14,0],["sup","Festività particolari","giorni",40,0],["ops","Ordine pubblico in sede","turni",13,0],["opr","Ordine pubblico fuori sede senza pernotto","turni",18.20,0],["opf","Ordine pubblico fuori sede","turni",26,0],["com","Compensazione riposo lavorato","giorni",12,0],["cts","Controllo del territorio, sera","turni",5,0],["ctn","Controllo del territorio, notte","turni",10,0],["rep","Reperibilità","turni",17.50,1],["cam","Cambio turno","volte",8.70,1]],
+// chiave, nome, unità, importo, 1 = pagata una volta l'anno con il FESI (importi FESI 2025)
+ind:[["est","Servizi esterni","turni",6,0],["not","Presenza notturna","ore",4.30,0],["fes","Presenza festiva","turni",14,0],["sup","Festività particolari","giorni",40,0],["ops","Ordine pubblico in sede","turni",13,0],["opr","Ordine pubblico fuori sede senza pernotto","turni",18.20,0],["opf","Ordine pubblico fuori sede","turni",26,0],["com","Compensazione riposo lavorato","giorni",12,0],["cts","Controllo del territorio, sera","turni",5,0],["ctn","Controllo del territorio, notte","turni",10,0],["pro","Produttività collettiva","giorni di presenza",6.63,1],["rep","Reperibilità","turni",17.50,1],["cam","Cambio turno","volte",10,1]],
 pens:.088,cred:.0035,tfs:.02,magg:.15,scag:[[28000,.23],[50000,.33],[Infinity,.43]]};
 const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
 const aliq=x=>T.scag.find(([l])=>x<=l)[1];
 const irpef=x=>{let t=0,p=0;for(const[l,a]of T.scag){t+=Math.max(0,Math.min(x,l)-p)*a;p=l}return t};
 const detLav=R=>(R<=15000?1955:R<=28000?1910+1190*(28000-R)/13000:R<=50000?1910*(50000-R)/22000:0)+(R>25000&&R<=35000?65:0);
 const detCuneo=R=>R<=20000||R>40000?0:R<=32000?1000:1000*(40000-R)/8000;
+// riga della qualifica con gli importi del contratto scelto
+const riga2=p=>{const q=T.q[p.q];if(!p.vecchio)return q;const[i,...o]=T.vecchio.q[p.q];return[q[0],q[1],i,q[3],...o]};
 function calcola(p,m,imp={}){
- const q=T.q[p.q],stip=r2(q[1]*T.punto/12),ip=q[2],af=r2(T.af[q[3]][p.anni]/12),fisso=r2(stip+ip+af),comp=[["Stipendio",stip],["Indennità pensionabile",ip]];
+ const q=riga2(p),base=r2(q[1]*(p.vecchio?T.vecchio.punto:T.punto)/12),ivc=p.vecchio?r2(base*T.vecchio.ivc):0,stip=r2(base+ivc),ip=q[2],af=r2(T.af[q[3]][p.anni]/12),fisso=r2(stip+ip+af),comp=[["Stipendio",base]];if(ivc)comp.push(["Indennità di vacanza contrattuale",ivc]);comp.push(["Indennità pensionabile",ip]);
  if(af)comp.push(["Assegno funzionale",af]);
- let acc=0;[["sf","Straordinario feriale",4],["sn","Straordinario notturno o festivo",5],["sx","Straordinario notturno festivo",6]].forEach(([k,n,i])=>{const v=r2((m[k]||0)*q[i]);if(v){comp.push([n,v]);acc+=v}});
- for(const[k,n,,d]of T.ind){const v=r2((m[k]||0)*(imp[k]??d));if(v){comp.push([n,v]);acc+=v}}
+ let acc=0,fesi=0;[["sf","Straordinario feriale",4],["sn","Straordinario notturno o festivo",5],["sx","Straordinario notturno festivo",6]].forEach(([k,n,i])=>{const v=r2((m[k]||0)*q[i]);if(v){comp.push([n,v]);acc+=v}});
+ for(const[k,n,,d,f]of T.ind){const v=r2((m[k]||0)*(imp[k]??d));if(v){comp.push([n,v]);acc+=v;if(f)fesi+=v}}
  acc=r2(acc);const tred=m.tred?fisso:0;if(tred)comp.push(["Tredicesima",tred]);
  const mens=1+(tred?1:0),pc=T.pens+T.cred,pens=r2((fisso*mens+acc)*T.pens),cred=r2((fisso*mens+acc)*T.cred),tfs=r2((stip+af)*T.tfs*mens);
- // maggiorazione figurativa: 15% dello stipendio, soggetta agli stessi contributi
+ // sei scatti (d.lgs. 165/1997): 15% dello stipendio, soggetto agli stessi contributi
  const magg=r2(stip*T.magg*pc);
- const impT=fisso*(1-pc)-(stip+af)*T.tfs,impF=impT-magg,impA=acc*(1-pc),R=impF*13+(p.media||acc)*(1-pc)*12;
+ const impT=fisso*(1-pc)-(stip+af)*T.tfs,impF=impT-magg,impA=acc*(1-pc),R=impF*13+((p.media||acc-fesi)*12+fesi)*(1-pc);
  // fisso: scaglioni riportati a mese; accessorio e tredicesima: aliquota massima raggiunta nell'anno, come sul cedolino
  const lorda=r2(irpef(impF*12)/12+(impA+(tred?impT:0))*aliq(R)),dl=r2(detLav(R)/12),dc=r2(detCuneo(R)/12),da=p.det||0,netta=r2(Math.max(0,lorda-dl-dc-da));
  const lordo=r2(fisso+acc+tred),netto=r2(lordo-pens-cred-magg-tfs-netta-(p.add||0)-(p.trat||0));
@@ -98,21 +106,21 @@ const $=i=>document.getElementById(i),eur=x=>x.toLocaleString("it-IT",{style:"cu
 const num=s=>{const x=parseFloat(String(s).replace(",","."));return x>0?x:0};
 const d=new Date(),ora=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
 let S={p:{q:0,anni:0,media:0,add:0,det:0,trat:0},imp:{},mesi:{},mese:ora<"2027-01"?"2027-01":ora,tab:"mese"},ris;
-const RIGHE=()=>[["sf","Straordinario feriale","ore",T.q[S.p.q][4]],["sn","Straordinario notturno o festivo","ore",T.q[S.p.q][5]],["sx","Straordinario notturno festivo","ore",T.q[S.p.q][6]],...T.ind.map(([k,n,u,v])=>[k,n,u,S.imp[k]??v])];
+const RIGHE=()=>[["sf","Straordinario feriale","ore",riga2(S.p)[4]],["sn","Straordinario notturno o festivo","ore",riga2(S.p)[5]],["sx","Straordinario notturno festivo","ore",riga2(S.p)[6]],...T.ind.map(([k,n,u,v,f])=>[k,n,u,S.imp[k]??v,f])];
 const M=()=>S.mesi[S.mese]??={};
 const salva=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
 const riga=(n,v,c="")=>`<div class="r ${c}"><span>${n}</span><span class="v">${v}</span></div>`;
-function conta(){ris=calcola(S.p,M(),S.imp);const r=ris;$("net").textContent=eur(r.netto);$("sub").textContent=`netto stimato, su ${eur(r.lordo)} lordi`;
+function conta(){ris=calcola(S.p,M(),S.imp);const r=ris;$("net").textContent=eur(r.netto);$("sub").textContent=`netto stimato, su ${eur(r.lordo)} lordi, contratto ${S.p.vecchio?"vecchio":"nuovo"}`;
  const m=x=>"−"+eur(x);
  $("voci").innerHTML=r.comp.map(([n,v])=>riga(n,eur(v))).join("")+riga("Totale lordo",eur(r.lordo),"tot")
- +riga("Contributo pensione 8,80%",m(r.pens),"neg")+riga("Fondo credito 0,35%",m(r.cred),"neg")+riga("Contributi sulla maggiorazione del 15%",m(r.magg),"neg")+riga("Buonuscita (TFS), 2,50% sull'80%",m(r.tfs),"neg")
+ +riga("Contributo pensione 8,80%",m(r.pens),"neg")+riga("Fondo credito 0,35%",m(r.cred),"neg")+riga("Contributi sui sei scatti (15%)",m(r.magg),"neg")+riga("Buonuscita (TFS), 2,50% sull'80%",m(r.tfs),"neg")
  +riga("IRPEF prima delle detrazioni",m(r.lorda),"neg")+riga("Detrazione lavoro dipendente",eur(r.dl))+(r.dc?riga("Detrazione taglio del cuneo",eur(r.dc)):"")+(r.da?riga("Altre detrazioni",eur(r.da)):"")
  +(S.p.add?riga("Addizionali",m(S.p.add),"neg"):"")+(S.p.trat?riga("Altre trattenute",m(S.p.trat),"neg"):"")+riga("Netto stimato",eur(r.netto),"tot");salva()}
 function disegna(){
  $("mese").value=S.mese;$("tred").checked=!!M().tred;
- $("acc").innerHTML=RIGHE().map(([k,n,u,v])=>`<div class="r"><label for="a-${k}">${n}<small>${eur(v)} lordi, in ${u}</small></label><span class="st"><button data-k="${k}" data-d="-1" aria-label="Meno ${n}">−</button><input id="a-${k}" data-k="${k}" inputmode="decimal" value="${String(M()[k]||0).replace(".",",")}"><button data-k="${k}" data-d="1" aria-label="Più ${n}">+</button></span></div>`).join("");
- $("q").value=S.p.q;$("anni").value=S.p.anni;for(const k of["media","add","det","trat"])$(k).value=S.p[k]?String(S.p[k]).replace(".",","):"";
- $("imp").innerHTML=T.ind.map(([k,n,,v,c])=>`<div class="r"><label for="i-${k}">${n}${c?"<small>da confermare</small>":""}</label><input class="n" id="i-${k}" data-i="${k}" inputmode="decimal" value="${(S.imp[k]??v).toFixed(2).replace(".",",")}"></div>`).join("");
+ $("acc").innerHTML=RIGHE().map(([k,n,u,v,f])=>`${k==="pro"?'<h2>Pagate una volta l\'anno</h2><p class="s">Con il fondo FESI, nel 2026 a luglio. Usale solo nel mese in cui arrivano.</p>':""}<div class="r"><label for="a-${k}">${n}<small>${eur(v)} lordi, in ${u}</small></label><span class="st"><button data-k="${k}" data-d="-1" aria-label="Meno ${n}">−</button><input id="a-${k}" data-k="${k}" inputmode="decimal" value="${String(M()[k]||0).replace(".",",")}"><button data-k="${k}" data-d="1" aria-label="Più ${n}">+</button></span></div>`).join("");
+ $("q").value=S.p.q;$("contr").value=S.p.vecchio?1:0;$("anni").value=S.p.anni;for(const k of["media","add","det","trat"])$(k).value=S.p[k]?String(S.p[k]).replace(".",","):"";
+ $("imp").innerHTML=T.ind.map(([k,n,,v,c])=>`<div class="r"><label for="i-${k}">${n}${c?"<small>con il FESI</small>":""}</label><input class="n" id="i-${k}" data-i="${k}" inputmode="decimal" value="${(S.imp[k]??v).toFixed(2).replace(".",",")}"></div>`).join("");
  for(const t of["mese","voci","prof"]){$("p-"+t).hidden=S.tab!==t;$("t-"+t).setAttribute("aria-selected",S.tab===t)}
  conta()}
 $("q").innerHTML=T.q.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join("");
@@ -122,7 +130,7 @@ $("acc").oninput=e=>{M()[e.target.dataset.k]=num(e.target.value);conta()};
 $("tred").onchange=e=>{M().tred=e.target.checked;conta()};
 $("mese").onchange=e=>{if(e.target.value)S.mese=e.target.value;disegna()};
 $("zero").onclick=()=>{S.mesi[S.mese]={};disegna()};
-$("q").onchange=e=>{S.p.q=+e.target.value;disegna()};$("anni").onchange=e=>{S.p.anni=+e.target.value;conta()};
+$("contr").onchange=e=>{S.p.vecchio=e.target.value==="1";disegna()};$("q").onchange=e=>{S.p.q=+e.target.value;disegna()};$("anni").onchange=e=>{S.p.anni=+e.target.value;conta()};
 for(const k of["media","add","det","trat"])$(k).oninput=e=>{S.p[k]=num(e.target.value);conta()};
 $("imp").oninput=e=>{S.imp[e.target.dataset.i]=num(e.target.value);conta()};$("imp").addEventListener("change",disegna);
 $("rip").onclick=()=>{S.imp={};disegna()};
