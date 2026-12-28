@@ -50,8 +50,8 @@ input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--red)}
 <section id="p-voci" hidden><h2>Dal lordo al netto</h2><div id="voci"></div><p class="s">Stima non ufficiale: fa fede solo il cedolino NoiPA. Sono escluse le voci non elencate, gli arretrati e i conguagli di fine anno e di febbraio. Importi controllati il 28 dicembre 2026.</p><p><button class="act" id="copia">Copia il riepilogo</button></p></section>
 <section id="p-prof" hidden><h2>Il tuo profilo</h2>
 <label class="f"><span>Contratto</span><select id="contr"><option value="0">Nuovo, importi 2027</option><option value="1">Vecchio, finché NoiPA non aggiorna</option></select></label>
-<label class="f"><span>Qualifica</span><select id="q"></select></label>
-<label class="f"><span>Anni di servizio</span><select id="anni"><option value="0">Meno di 17</option><option value="1">Da 17 a 26</option><option value="2">Da 27 a 31</option><option value="3">32 o più</option></select></label>
+<label class="f"><span>Anni di servizio compiuti, corso compreso</span><input id="serv" inputmode="numeric"></label>
+<label class="f"><span>Qualifica</span><select id="q"></select></label><p class="s" id="avanz"></p>
 <label class="f"><span>Media mensile di straordinari e indennità, lordi (€)</span><input id="media" inputmode="decimal"></label>
 <p class="s">Serve a stimare le detrazioni, che dipendono dal reddito di tutto l'anno. Se la lasci vuota, uso i servizi del mese.</p>
 <label class="f"><span>Addizionali regionale e comunale del mese (€)</span><input id="add" inputmode="decimal"></label>
@@ -75,7 +75,10 @@ q:[["Agente",105.25,648.56,"a",12.77,14.45,16.67],["Agente scelto",108.5,687.28,
 ["Vice sovrintendente",116.75,888.42,"s",14.17,16.03,18.50],["Sovrintendente",121.5,892.60,"s",14.74,16.67,19.23],["Sovrintendente capo",124.25,945.81,"s",15.07,17.05,19.67],["Sovrintendente capo con 4 anni",125.75,945.81,"s",15.26,17.26,19.91],["Sovrintendente capo coordinatore",131,945.81,"s",15.89,17.97,20.73],
 ["Vice ispettore",124.75,920.43,"i",15.13,17.11,19.74],["Ispettore",131,950.24,"i",15.89,17.97,20.73],["Ispettore capo",133.5,980.69,"i",16.20,18.32,21.14],["Ispettore superiore",137.5,1024.63,"i",16.68,18.87,21.77],["Ispettore superiore con 8 anni",140,1024.63,"i",16.98,19.21,22.16],["Sostituto commissario",143.5,1036.69,"i",17.41,19.69,22.71],["Sostituto commissario coordinatore",148,1036.69,"i",17.95,20.30,23.42],
 ["Vice commissario",136.75,1006.79,"c",16.59,18.76,21.65],["Commissario",148,1048.04,"c",17.95,20.30,23.42],["Commissario capo",150.5,1058.88,"k",18.26,20.65,23.82]],
-af:{a:[0,1448.40,2949.83,3392.30],s:[0,1800.20,3018.20,3470.98],i:[0,1829.40,3070.50,3531.03],c:[0,2153.50,3231.70,3716.51],k:[0,2770.90,5144.10,5915.67]},
+// anni di servizio in cui di norma si ha ogni qualifica, nello stesso ordine di q: [da, fino a]. DPR 335/1982 dopo il riordino
+carr:[[0,5],[5,10],[10,14],[14,19],[19],[19],[4],[8],[13],[17],[19],[0],[2],[8],[16],[24],[24],[28],[0],[0],[0]],
+// agenti e assistenti, fascia 17 anni: 1.448,40 + 300 dal 2025 (correttivi al riordino)
+af:{a:[0,1748.40,2949.83,3392.30],s:[0,1800.20,3018.20,3470.98],i:[0,1829.40,3070.50,3531.03],c:[0,2153.50,3231.70,3716.51],k:[0,2770.90,5144.10,5915.67]},
 // chiave, nome, unità, importo, 1 = pagata una volta l'anno con il FESI (importi FESI 2025)
 ind:[["est","Servizi esterni","turni",6,0],["not","Presenza notturna","ore",4.30,0],["fes","Presenza festiva","turni",14,0],["sup","Festività particolari","giorni",40,0],["ops","Ordine pubblico in sede","turni",13,0],["opr","Ordine pubblico fuori sede senza pernotto","turni",18.20,0],["opf","Ordine pubblico fuori sede","turni",26,0],["com","Compensazione riposo lavorato","giorni",12,0],["cts","Controllo del territorio, sera","turni",5,0],["ctn","Controllo del territorio, notte","turni",10,0],["pro","Produttività collettiva","giorni di presenza",6.63,1],["rep","Reperibilità","turni",17.50,1],["cam","Cambio turno","volte",10,1]],
 pens:.088,cred:.0035,tfs:.02,magg:.15,scag:[[28000,.23],[50000,.33],[Infinity,.43]]};
@@ -85,6 +88,7 @@ const irpef=x=>{let t=0,p=0;for(const[l,a]of T.scag){t+=Math.max(0,Math.min(x,l)
 const detLav=R=>(R<=15000?1955:R<=28000?1910+1190*(28000-R)/13000:R<=50000?1910*(50000-R)/22000:0)+(R>25000&&R<=35000?65:0);
 const detCuneo=R=>R<=20000||R>40000?0:R<=32000?1000:1000*(40000-R)/8000;
 // riga della qualifica con gli importi del contratto scelto
+const fascia=n=>n>=32?3:n>=27?2:n>=17?1:0;
 const riga2=p=>{const q=T.q[p.q];if(!p.vecchio)return q;const[i,...o]=T.vecchio.q[p.q];return[q[0],q[1],i,q[3],...o]};
 function calcola(p,m,imp={}){
  const q=riga2(p),base=r2(q[1]*(p.vecchio?T.vecchio.punto:T.punto)/12),ivc=p.vecchio?r2(base*T.vecchio.ivc):0,stip=r2(base+ivc),ip=q[2],af=r2(T.af[q[3]][p.anni]/12),fisso=r2(stip+ip+af),comp=[["Stipendio",base]];if(ivc)comp.push(["Indennità di vacanza contrattuale",ivc]);comp.push(["Indennità pensionabile",ip]);
@@ -105,7 +109,7 @@ function calcola(p,m,imp={}){
 const $=i=>document.getElementById(i),eur=x=>x.toLocaleString("it-IT",{style:"currency",currency:"EUR",useGrouping:"always"}),K="nettoindivisa.v1";
 const num=s=>{const x=parseFloat(String(s).replace(",","."));return x>0?x:0};
 const d=new Date(),ora=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
-let S={p:{q:0,anni:0,media:0,add:0,det:0,trat:0},imp:{},mesi:{},mese:ora<"2027-01"?"2027-01":ora,tab:"mese"},ris;
+let S={p:{q:0,anni:0,serv:0,media:0,add:0,det:0,trat:0},imp:{},mesi:{},mese:ora<"2027-01"?"2027-01":ora,tab:"mese"},ris;
 const RIGHE=()=>[["sf","Straordinario feriale","ore",riga2(S.p)[4]],["sn","Straordinario notturno o festivo","ore",riga2(S.p)[5]],["sx","Straordinario notturno festivo","ore",riga2(S.p)[6]],...T.ind.map(([k,n,u,v,f])=>[k,n,u,S.imp[k]??v,f])];
 const M=()=>S.mesi[S.mese]??={};
 const salva=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
@@ -119,23 +123,31 @@ function conta(){ris=calcola(S.p,M(),S.imp);const r=ris;$("net").textContent=eur
 function disegna(){
  $("mese").value=S.mese;$("tred").checked=!!M().tred;
  $("acc").innerHTML=RIGHE().map(([k,n,u,v,f])=>`${k==="pro"?'<h2>Pagate una volta l\'anno</h2><p class="s">Con il fondo FESI, nel 2026 a luglio. Usale solo nel mese in cui arrivano.</p>':""}<div class="r"><label for="a-${k}">${n}<small>${eur(v)} lordi, in ${u}</small></label><span class="st"><button data-k="${k}" data-d="-1" aria-label="Meno ${n}">−</button><input id="a-${k}" data-k="${k}" inputmode="decimal" value="${String(M()[k]||0).replace(".",",")}"><button data-k="${k}" data-d="1" aria-label="Più ${n}">+</button></span></div>`).join("");
- $("q").value=S.p.q;$("contr").value=S.p.vecchio?1:0;$("anni").value=S.p.anni;for(const k of["media","add","det","trat"])$(k).value=S.p[k]?String(S.p[k]).replace(".",","):"";
+ qualifiche();$("contr").value=S.p.vecchio?1:0;if(document.activeElement!==$("serv"))$("serv").value=S.p.serv;for(const k of["media","add","det","trat"])$(k).value=S.p[k]?String(S.p[k]).replace(".",","):"";
  $("imp").innerHTML=T.ind.map(([k,n,,v,c])=>`<div class="r"><label for="i-${k}">${n}${c?"<small>con il FESI</small>":""}</label><input class="n" id="i-${k}" data-i="${k}" inputmode="decimal" value="${(S.imp[k]??v).toFixed(2).replace(".",",")}"></div>`).join("");
  for(const t of["mese","voci","prof"]){$("p-"+t).hidden=S.tab!==t;$("t-"+t).setAttribute("aria-selected",S.tab===t)}
  conta()}
-$("q").innerHTML=T.q.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join("");
+function qualifiche(){const n=S.p.serv,ok=i=>{const[a,b]=T.carr[i];return n>=a&&(b===undefined||n<b)},op=f=>T.q.map((x,i)=>f(i)?`<option value="${i}">${x[0]}</option>`:"").join("");
+ $("q").innerHTML=`<optgroup label="Compatibili con i tuoi anni">${op(ok)}</optgroup><optgroup label="Altre, se la promozione ha avuto tempi diversi">${op(i=>!ok(i))}</optgroup>`;$("q").value=S.p.q;
+ const q=S.p.q,succ=q<3?q+1:q===3?5:0;let t="";
+ if(!ok(q))t=`Con ${n} anni di servizio di norma non si è ${T.q[q][0]}: controlla la qualifica.`;
+ else if(succ){const d=calcola({...S.p,q:succ,media:0},{}).netto-calcola({...S.p,media:0},{}).netto;t=`Passaggio successivo: ${T.q[succ][0]}, di norma a ${T.carr[succ][0]} anni di servizio${succ===5?", salvo motivi ostativi":" e dopo lo scrutinio"}. Senza servizi extra sono circa ${Math.round(d)} € netti in più al mese.`}
+ $("avanz").textContent=t}
 for(const t of["mese","voci","prof"])$("t-"+t).onclick=()=>{S.tab=t;disegna()};
 $("acc").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;M()[k]=Math.max(0,(M()[k]||0)+ +b.dataset.d);$("a-"+k).value=String(M()[k]).replace(".",",");conta()};
 $("acc").oninput=e=>{M()[e.target.dataset.k]=num(e.target.value);conta()};
 $("tred").onchange=e=>{M().tred=e.target.checked;conta()};
 $("mese").onchange=e=>{if(e.target.value)S.mese=e.target.value;disegna()};
 $("zero").onclick=()=>{S.mesi[S.mese]={};disegna()};
-$("contr").onchange=e=>{S.p.vecchio=e.target.value==="1";disegna()};$("q").onchange=e=>{S.p.q=+e.target.value;disegna()};$("anni").onchange=e=>{S.p.anni=+e.target.value;conta()};
+$("contr").onchange=e=>{S.p.vecchio=e.target.value==="1";disegna()};$("q").onchange=e=>{S.p.q=+e.target.value;disegna()};$("serv").oninput=e=>{const n=Math.min(45,Math.floor(num(e.target.value)));S.p.serv=n;S.p.anni=fascia(n);
+ // nel ruolo agenti e assistenti la qualifica segue gli anni di servizio
+ if(S.p.q<6)S.p.q=[0,1,2,3,5].find(i=>n>=T.carr[i][0]&&(T.carr[i][1]===undefined||n<T.carr[i][1]));
+ disegna()};$("serv").onblur=disegna;
 for(const k of["media","add","det","trat"])$(k).oninput=e=>{S.p[k]=num(e.target.value);conta()};
 $("imp").oninput=e=>{S.imp[e.target.dataset.i]=num(e.target.value);conta()};$("imp").addEventListener("change",disegna);
 $("rip").onclick=()=>{S.imp={};disegna()};
 $("copia").onclick=async e=>{const t=[...document.querySelectorAll("#voci .r")].map(r=>[...r.children].map(c=>c.textContent).join(": ")).join("\n");try{await navigator.clipboard.writeText(`Stima ${S.mese}, ${T.q[S.p.q][0]}\n`+t);e.target.textContent="Copiato"}catch{e.target.textContent="Copia non riuscita"}setTimeout(()=>e.target.textContent="Copia il riepilogo",1800)};
-const avvia=x=>{try{x=x?.p?x:JSON.parse(localStorage.getItem(K))}catch{}if(x?.p)S={...S,...x,p:{...S.p,...x.p}};disegna()};
+const avvia=x=>{try{x=x?.p?x:JSON.parse(localStorage.getItem(K))}catch{}if(x?.p){S={...S,...x,p:{...S.p,...x.p}};S.p.serv=x.p.serv??Math.max([0,17,27,32][S.p.anni],T.carr[S.p.q][0]);S.p.anni=fascia(S.p.serv)}disegna()};
 const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(avvia):avvia();
 if("serviceWorker"in navigator&&!window.claude&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 }</script></body></html>
