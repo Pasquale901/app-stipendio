@@ -36,10 +36,10 @@ export const config = { path: "/*", excludedPath: ["/manifest.webmanifest", "/sw
 
 const PAGINA = `<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><title>Entra in Netto in divisa</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#12326b"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d3b8e"><meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="Netto in divisa"><link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="/icon-180.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1424);--ink:light-dark(#14203a,#eaf0fb);--soft:light-dark(#56617a,#a9b5cc);--line:light-dark(#d9dfeb,#2a3650);--field:light-dark(#eef2fa,#18233a);--band:light-dark(#12326b,#0a2352);--red:light-dark(#a6192e,#ff8a98)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1424);--ink:light-dark(#14203a,#eaf0fb);--soft:light-dark(#56617a,#a9b5cc);--line:light-dark(#d9dfeb,#2a3650);--field:light-dark(#eef2fa,#18233a);--band:light-dark(#0d3b8e,#0a2352);--red:light-dark(#a6192e,#ff8a98)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{background:var(--band);color:#fff;padding:28px 0}.w{max-width:440px;margin:auto;padding-inline:16px}h1{font-size:26px;line-height:1.2;margin:0}header p{margin:6px 0 0;color:#d3def5}
 main{padding-block:24px 48px}label{display:block;font-weight:600;margin-bottom:14px}input{display:block;width:100%;margin-top:4px;font:inherit;font-weight:400;min-height:48px;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--ink);padding:0 12px}

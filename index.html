@@ -1,97 +1,126 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Netto in divisa</title>
-<meta name="claude:search" content="App in italiano che stima lo stipendio netto mensile del personale non dirigente della Polizia di Stato. Si scelgono qualifica e anzianità, si inseriscono straordinari e servizi del mese e si legge il netto con ogni voce spiegata. Fascia blu con il risultato, pulsanti più e meno. Calcolatore busta paga, stipendio netto, cedolino.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#12326b">
+<meta name="claude:search" content="App in italiano che stima lo stipendio netto mensile del personale non dirigente della Polizia di Stato. Si scelgono qualifica e anzianità, si inseriscono straordinari e servizi del mese e si legge il netto con ogni voce spiegata. Fascia blu con il netto in grande, calendario dei turni a colori, schede in basso. Calcolatore busta paga, stipendio netto, cedolino.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d3b8e">
 <meta name="apple-mobile-web-app-title" content="Netto in divisa">
 <meta name="robots" content="noindex,nofollow">
-<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="titoli.woff2" as="font" type="font/woff2" crossorigin><link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1424);--ink:light-dark(#14203a,#eaf0fb);--soft:light-dark(#56617a,#a9b5cc);--line:light-dark(#d9dfeb,#2a3650);--field:light-dark(#eef2fa,#18233a);--band:light-dark(#12326b,#0a2352);--red:light-dark(#a6192e,#ff8a98)}
+@font-face{font-family:Titoli;src:url(titoli.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#dfeafb,#081020);--card:light-dark(#fff,#142036);--ink:light-dark(#0b1c3d,#eef3fd);--soft:light-dark(#4d5b78,#a8b6d0);--line:light-dark(#dde5f2,#26354f);--field:light-dark(#edf3fd,#1f2d49);--band:light-dark(#0d3b8e,#0b2a66);--act:light-dark(#0d3b8e,#2f6fd6);--cel:light-dark(#4aa3ea,#3585c9);--red:light-dark(#b0142f,#ff8d9b);
+--s:#c9486b;--p:#ffb25b;--m:#ffe07a;--n:#16264f;--scuro:#0b1c3d;--tit:Titoli,"Avenir Next Condensed","Arial Narrow",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-header{background:var(--band);color:#fff;padding:18px 0 22px}
-.w{max-width:680px;margin:auto;padding-inline:16px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.w{max-width:680px;margin:auto;padding-inline:14px}
+header{color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 0 34px;background:var(--band)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-h1{font-size:17px;margin:0;font-weight:650}
-header input{background:#ffffff1f;color:#fff;border:0;color-scheme:dark}
-#net{font-size:clamp(46px,15vw,68px);line-height:1.05;font-weight:750;font-variant-numeric:tabular-nums;margin:18px 0 2px}
-#sub{margin:0;color:#d3def5}
-#nota{background:var(--field);border-left:4px solid var(--red);border-radius:9px;padding:12px;font-weight:600}#esito{font-weight:600}
-#salv{margin:8px 0 0;color:#fff;font-weight:600}#salv.q{font-weight:400;font-size:14px;color:#d3def5}
-textarea{display:block;width:100%;font:14px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--ink);padding:10px;margin-bottom:10px}summary{min-height:44px;padding-top:10px;font-weight:600}
-nav{display:flex;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
-nav .w{display:flex;width:100%}
-nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--soft);font-family:inherit;font-weight:600;font-size:15px;min-height:50px}
-nav button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
-main{padding-block:20px 48px}
-h2{font-size:20px;margin:26px 0 6px}h2:first-child{margin-top:0}
-p{margin:6px 0 12px}.s{color:var(--soft);font-size:14px}
-.r{display:flex;align-items:center;gap:12px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}
-.r>span:first-child,.r>label{flex:1}.r small{display:block;color:var(--soft);font-size:13px}
-.st{display:flex;align-items:center;gap:4px;flex:none}
-.st button{width:44px;height:44px;border-radius:50%;border:0;background:var(--field);color:var(--ink);font-size:22px}
-input,select{font-family:inherit;font-size:16px;line-height:1.2;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--ink);padding:0 10px}
-.st input{width:58px;text-align:center;padding:0}
-.f{display:block;margin:0 0 14px}.f>span{display:block;font-weight:600;margin-bottom:4px}.f input,.f select{width:100%}
+h1,h2,h3,#net,.gr,.g,nav button,.tt button{font-family:var(--tit)}
+h1{font-size:21px;margin:0;font-weight:800;line-height:1.1}
+header input{background:#ffffff24;color:#fff;border:0;color-scheme:dark;font-weight:600;border-radius:22px;padding:0 14px}
+#net{font-size:clamp(60px,20vw,88px);line-height:.95;font-weight:800;font-variant-numeric:tabular-nums;margin:14px 0 6px;letter-spacing:-.01em}
+#sub{margin:0;color:#dbe7ff;font-size:15px}#sub b{display:block;color:#fff;font-weight:600;font-size:16px}
+#salv{margin:8px 0 0;color:#fff;font-weight:600}#salv.q{font-weight:400;font-size:13px;color:#c3d5fa}
+nav{position:fixed;inset:auto 0 0;z-index:3;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav .w{display:flex}
+nav button{flex:1;background:none;border:0;color:var(--soft);font-weight:650;font-size:15px;min-height:62px;padding:6px 0 7px}
+nav svg{display:block;width:46px;height:28px;margin:0 auto 2px;padding:3px 0;border-radius:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected=true]{color:var(--ink)}nav button[aria-selected=true] svg{background:var(--act);color:#fff}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));margin-top:-20px!important}
+#nota{background:var(--card);border-radius:16px;padding:14px;font-weight:600;margin:0 0 14px}#esito{font-weight:600}
+.k{background:var(--card);border-radius:18px;padding:4px 14px;margin:0 0 14px}
+.k>h2:first-child{padding-top:12px}
+h2{font-size:23px;line-height:1.1;font-weight:800;margin:0 0 4px}h3{font-size:18px;font-weight:750;margin:18px 0 0;line-height:1.15}
+.tit{padding:8px 4px 8px;margin:0}
+p{margin:4px 0 12px}.s{color:var(--soft);font-size:14px}
+.r{display:flex;align-items:center;gap:12px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0;min-height:56px}
+.r:last-child,.r:has(+.fine){border-bottom:0}
+.r>span:first-child,.r>label{flex:1;font-weight:500}.r small{display:block;color:var(--soft);font-size:13px;line-height:1.35;font-weight:400}
+.st{display:flex;align-items:center;flex:none;background:var(--field);border-radius:24px}
+.st button{width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--act);font-size:25px;font-weight:600;line-height:1}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .st button{color:#9cc3ff}}:root[data-theme=dark] .st button{color:#9cc3ff}
+input,select{font-family:inherit;font-size:16px;line-height:1.2;min-height:46px;border:0;border-radius:12px;background:var(--field);color:var(--ink);padding:0 12px}
+.st input{width:42px;text-align:center;padding:0;font-weight:700;background:none;min-height:44px;font-variant-numeric:tabular-nums}
+.st input.zero{color:var(--soft);font-weight:400}
+.r select{max-width:48%}
+.f{display:block;margin:10px 0 14px}.f>span{display:block;font-weight:500;margin-bottom:6px}.f input,.f select{width:100%}
 .n{width:96px;text-align:right}
-.v{font-variant-numeric:tabular-nums;white-space:nowrap}.neg{color:var(--red)}.tot{font-weight:700;border-bottom:2px solid var(--ink)}
-.act{min-height:46px;border:0;border-radius:10px;background:var(--band);color:#fff;font-family:inherit;font-weight:600;font-size:16px;padding:0 18px}
-.lk{background:none;color:var(--red);padding-inline:0}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--red)}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal b{font-size:12px;font-weight:600;color:var(--soft);text-align:center}
-.g{min-height:62px;padding:4px 0;border:1px solid var(--line);border-radius:9px;background:none;color:var(--ink);font-family:inherit;font-size:15px;line-height:1.25;overflow:hidden}
-.g i{display:block;font-style:normal;font-size:12px;font-weight:600}.g small{display:block;font-size:11px;line-height:1.15}.g.fe{color:var(--red)}.g.oggi{box-shadow:inset 0 0 0 2px var(--red)}
-.g.t-s,.g.t-n{background:var(--band);color:#fff;border-color:transparent}.g.t-p,.g.t-m,.g.t-o{background:var(--field)}
-.mm{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.mm h2{margin:0;text-align:center}
-.ic{width:44px;height:44px;border:0;border-radius:50%;background:var(--field);color:var(--ink);font-size:22px}
-dialog{width:100%;max-width:680px;max-height:88dvh;margin:auto auto 0;border:0;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);padding:18px 16px 28px;overflow:auto}dialog::backdrop{background:#0009}
-.tt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.tt button{min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font-family:inherit;font-weight:600;font-size:15px;line-height:1.2}.tt small{display:block;font-weight:400}.tt [aria-pressed=true]{background:var(--band);color:#fff}
+.v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}.neg .v{color:var(--red)}
+.tot{font-weight:700}.tot .v{font-family:var(--tit);font-size:23px;font-weight:800}.tot>span:first-child{font-weight:700}
+.act{min-height:48px;border:0;border-radius:24px;background:var(--act);color:#fff;font-family:inherit;font-weight:650;font-size:16px;padding:0 22px}
+.lar{width:100%}
+.lk{background:none;color:var(--red);padding-inline:4px}
+:focus-visible{outline:3px solid var(--cel);outline-offset:2px}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:52px;height:32px;min-height:32px;padding:0;flex:none;margin:0;border-radius:16px;background:light-dark(#8f9db8,#56688a);position:relative;transition:background .15s}
+input[type=checkbox]::after{content:"";position:absolute;inset:3px auto auto 3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+input[type=checkbox]:checked{background:var(--act)}input[type=checkbox]:checked::after{transform:translateX(20px)}
+textarea{display:block;width:100%;font:14px/1.4 ui-monospace,monospace;border:0;border-radius:12px;background:var(--field);color:var(--ink);padding:12px;margin-bottom:10px}
+summary{min-height:52px;display:flex;align-items:center;gap:10px;justify-content:space-between;font-weight:600;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:9px;height:9px;margin-right:6px;border:solid var(--soft);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}details[open]>summary::after{transform:rotate(225deg)}
+summary h2{margin:0}
+.mm{display:flex;align-items:center;justify-content:space-between;padding:8px 0}.mm h2{margin:0;padding:0!important;text-align:center}.mm h2::first-letter{text-transform:uppercase}
+.ic{width:44px;height:44px;border:0;border-radius:50%;background:var(--field);color:var(--ink);font-size:24px;line-height:1}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-inline:-6px}.cal b{font-size:13px;font-weight:600;color:var(--soft);text-align:center}
+.g{position:relative;min-height:66px;padding:5px 0 3px;border:0;border-radius:11px;background:var(--field);color:var(--ink);font-size:18px;font-weight:750;line-height:1.1;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.g u{text-decoration:none;min-width:24px;line-height:22px;border-radius:11px;padding:0 3px}
+.g i{font-style:normal;font-size:13px;font-weight:600}.g small{font-size:13px;font-weight:700;line-height:1.1;white-space:nowrap}
+.g.fe u{color:#fff;background:#b0142f}.g.su u{color:#fff;background:#b0142f}.su u::after,.leg .su::after{content:"★";font-size:13px;margin-left:1px}
+.g.oggi{outline:3px solid var(--cel);outline-offset:-1px}
+.t-s{background:var(--s)!important;color:#fff!important}.t-p{background:var(--p)!important;color:var(--scuro)!important}.t-m{background:var(--m)!important;color:var(--scuro)!important}.t-n{background:light-dark(#16264f,#3b55a0)!important;color:#fff!important}.t-o{background:var(--cel)!important;color:var(--scuro)!important}.g.t-f{opacity:.65}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft);margin:12px 0 4px}.leg u{text-decoration:none;display:inline-block;min-width:20px;text-align:center;border-radius:10px;color:#fff;background:#b0142f;margin-right:6px;font-weight:700}.leg .su{padding:0 5px}
+.bar{display:flex;gap:3px;height:34px;margin:12px 0 10px;border-radius:10px;overflow:hidden}.bar i{min-width:3px}
+.tre{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px;margin-bottom:12px;font-size:14px;color:var(--soft)}.tre b{display:block;font:800 23px/1.1 var(--tit);color:var(--ink);font-variant-numeric:tabular-nums}.tre u{text-decoration:none;display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.c1{background:var(--act)}.c2{background:var(--cel)}.c3{background:#c62a45}
+dialog{width:100%;max-width:680px;max-height:92dvh;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;background:var(--bg);color:var(--ink);padding:0 14px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#050b18b3}
+dialog .top{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px 2px 10px}dialog .top h2{font-size:25px}dialog .top h2::first-letter{text-transform:uppercase}dialog .top small{display:block;font:500 14px/1.3 system-ui,-apple-system,sans-serif;color:var(--soft)}
+.tt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 16px}.tt [data-t=f]{grid-column:1/-1;min-height:52px}.tt button{min-height:62px;border:0;border-radius:14px;background:var(--card);color:var(--ink);font-weight:750;font-size:19px;line-height:1.1}.tt small{display:block;font-weight:550;font-size:14px;margin-top:2px}.tt [aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
 .or{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.avv{color:var(--red);font-weight:600;font-size:14px}
 [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div class="w"><div class="top"><h1>Netto in divisa</h1><input id="mese" type="month" aria-label="Mese"></div>
+<header><div class="w"><div class="top"><h1>Netto in divisa</h1><input id="mese" type="month" aria-label="Mese del cedolino"></div>
 <div id="net" aria-live="polite">0 €</div><p id="sub"></p><p id="salv" role="status" hidden></p></div></header>
-<nav><div class="w" role="tablist"><button role="tab" id="t-turni">Turni</button><button role="tab" id="t-mese">Servizi</button><button role="tab" id="t-voci">Calcolo</button><button role="tab" id="t-prof">Profilo</button></div></nav>
+<nav><div class="w" role="tablist"><button role="tab" id="t-turni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V7M15.5 3.5V7"/></svg>Turni</button><button role="tab" id="t-mese"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>Servizi</button><button role="tab" id="t-voci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2zM9 8.5h6M9 12.5h6"/></svg>Cedolino</button><button role="tab" id="t-prof"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.800-6 7.5-6s6.700 2 7.5 6"/></svg>Profilo</button></div></nav>
 <main class="w"><p id="nota" role="status" hidden></p>
-<section id="p-turni" hidden><div class="mm"><button class="ic" id="prima" aria-label="Mese precedente">‹</button><h2 id="cm"></h2><button class="ic" id="poi" aria-label="Mese successivo">›</button></div>
-<p class="s" id="guida"></p><div class="cal" id="cal"></div><p><button class="act lk" id="vaioggi">Vai a oggi</button></p>
-<h2>Riepilogo dei turni</h2><div id="somma"></div>
-<h2>Di solito, in ogni turno</h2><p class="s">Quello che spunti qui vale per tutti i turni. Nei singoli giorni puoi cambiarlo.</p>
+<section id="p-turni" hidden><div class="k"><div class="mm"><button class="ic" id="prima" aria-label="Mese precedente">‹</button><h2 id="cm"></h2><button class="ic" id="poi" aria-label="Mese successivo">›</button></div>
+<p class="s" id="guida"></p><div class="cal" id="cal"></div><div class="leg"><span><u>7</u>festivo</span><span><u class="su">1</u>super festivo</span><span><b>P</b> programmato</span></div><p style="margin:0"><button class="act lk" id="vaioggi">Vai a oggi</button></p></div>
+<div id="somma"></div>
+<div class="k"><h2>Di solito, in ogni turno</h2><p class="s">Vale per tutti i turni. Nei singoli giorni puoi cambiarlo.</p>
 <label class="r"><span>Servizio esterno<small>Almeno 3 ore fuori dagli uffici</small></span><input type="checkbox" data-u="est"></label>
 <label class="r"><span>Controllo del territorio<small>Solo sera e notte</small></span><input type="checkbox" data-u="ct"></label>
-<label class="r"><span>Buono pasto quando spetta<small>Togli la spunta se in sede c'è la mensa</small></span><input type="checkbox" data-u="bp"></label></section>
-<section id="p-mese"><h2>Cosa ti pagano questo mese</h2><p class="s" id="origine"></p><div id="acc"></div>
-<label class="r"><span>Aggiungi la tredicesima<small>Di solito a dicembre</small></span><input type="checkbox" id="tred"></label>
-<label class="r"><span>Servizi pagati a parte<small>Con l'emissione speciale di dicembre: non entrano in questo cedolino</small></span><input type="checkbox" id="spec"></label>
+<label class="r"><span>Buono pasto quando spetta<small>Spegnilo se in sede c'è la mensa</small></span><input type="checkbox" data-u="bp"></label></div></section>
+<section id="p-mese"><div class="k"><h2>Servizi pagati questo mese</h2><p class="s" id="origine"></p></div><div id="acc"></div>
+<div class="k"><h2>Solo in questo mese</h2>
+<label class="r"><span>Tredicesima<small>Di solito a dicembre</small></span><input type="checkbox" id="tred"></label>
+<label class="r"><span>Servizi pagati a parte<small>Con l'emissione speciale di dicembre: non entrano in questo cedolino</small></span><input type="checkbox" id="spec"></label></div>
 <p><button class="act lk" id="zero">Cancella le modifiche a mano</button></p></section>
-<section id="p-voci" hidden><h2>Dal lordo al netto</h2><div id="voci"></div>
-<h2>Il cedolino vero</h2><p class="s">Quando arriva, scrivi qui gli importi di questo mese: vedi subito di quanto si sbaglia la stima.</p>
+<section id="p-voci" hidden><div id="voci"></div>
+<div class="k"><h2>Confronta con il cedolino vero</h2><p class="s">Quando arriva, scrivi qui gli importi di questo mese: vedi subito di quanto si sbaglia la stima.</p><div id="diff"></div>
 <label class="f"><span>Totale netto del cedolino (€)</span><input id="c-vero" inputmode="decimal"></label>
 <label class="f" id="fparte" hidden><span>Totale netto del pagamento a parte (€)</span><input id="c-parte" inputmode="decimal"></label>
 <label class="f"><span>Addizionali di questo mese (€)</span><input id="c-add" inputmode="decimal"></label>
-<label class="f"><span>Altre trattenute di questo mese (€)</span><input id="c-trat" inputmode="decimal"></label>
-<div id="diff"></div><p class="s">Stima non ufficiale: fa fede solo il cedolino NoiPA. Sono escluse le voci non elencate, gli arretrati e i conguagli di fine anno e di febbraio. Importi controllati il 29 dicembre 2026.</p><p><button class="act" id="copia">Copia il riepilogo</button></p></section>
-<section id="p-prof" hidden><div id="uscita" class="r" hidden><span>Sei entrato con il tuo codice<small>I dati sono legati al codice: rientrando li ritrovi</small></span><button class="act lk" id="esci">Esci</button></div>
-<h2>Il tuo profilo</h2>
-<label class="f"><span>Contratto</span><select id="contr"><option value="0">Nuovo dal 2027, vecchio per i mesi prima</option><option value="1">Vecchio, finché NoiPA non aggiorna</option></select></label>
+<label class="f"><span>Altre trattenute di questo mese (€)</span><input id="c-trat" inputmode="decimal"></label></div>
+<p><button class="act lar" id="copia">Copia il riepilogo</button></p><p class="s">Stima non ufficiale: fa fede solo il cedolino NoiPA. Sono escluse le voci non elencate, gli arretrati e i conguagli di fine anno e di febbraio. Importi controllati il 29 dicembre 2026.</p></section>
+<section id="p-prof" hidden><div id="uscita" class="k" hidden><div class="r"><span>Sei entrato con il tuo codice<small>I dati sono legati al codice: rientrando li ritrovi</small></span><button class="act lk" id="esci">Esci</button></div></div>
+<div class="k"><h2>Carriera</h2>
 <label class="f"><span>Anni di servizio compiuti, corso compreso</span><input id="serv" inputmode="numeric"></label>
 <label class="f"><span>Qualifica</span><select id="q"></select></label><p class="s" id="avanz"></p>
-<label class="f"><span>Media mensile di straordinari e indennità, lordi (€)</span><input id="media" inputmode="decimal"></label>
-<p class="s">Serve a stimare le detrazioni, che dipendono dal reddito di tutto l'anno. Se la lasci vuota, uso i servizi del mese.</p>
+<label class="f"><span>Contratto</span><select id="contr"><option value="0">Nuovo dal 2027, vecchio per i mesi prima</option><option value="1">Vecchio, finché NoiPA non aggiorna</option></select></label></div>
+<div class="k"><h2>Trattenute e detrazioni</h2><p class="s">Trovi questi importi sull'ultimo cedolino. Le addizionali e alcune ritenute hanno una scadenza: controlla quali valgono ancora.</p>
 <label class="f"><span>Addizionali regionale e comunale del mese (€)</span><input id="add" inputmode="decimal"></label>
-<label class="f"><span>Altre detrazioni del mese, per esempio familiari (€)</span><input id="det" inputmode="decimal"></label>
 <label class="f"><span>Altre trattenute: sindacato, prestiti (€)</span><input id="trat" inputmode="decimal"></label>
-<p class="s">Trovi questi tre importi sull'ultimo cedolino. Le addizionali e alcune ritenute hanno una scadenza: controlla quali valgono ancora nel mese scelto.</p>
-<h2>Importi delle indennità</h2><p class="s">Valori lordi. Se sul cedolino trovi importi diversi, correggili qui.</p><div id="imp"></div>
-<p><button class="act lk" id="rip">Ripristina gli importi iniziali</button></p>
-<h2>I tuoi dati</h2><p class="s" id="dove">Si salvano solo su questo dispositivo.</p>
-<p><button class="act" id="esporta">Copia i miei dati</button></p>
-<details id="rip2"><summary>Ripristina da una copia</summary><label class="f"><span>Incolla qui la copia: di norma sostituisce i dati presenti</span><textarea id="testo" rows="4" autocomplete="off" spellcheck="false"></textarea></label><button class="act" id="importa">Ripristina</button></details>
-<p id="esito" role="status"></p>
+<label class="f"><span>Altre detrazioni del mese, per esempio familiari (€)</span><input id="det" inputmode="decimal"></label>
+<label class="f"><span>Media mensile di straordinari e indennità, lordi (€)</span><input id="media" inputmode="decimal"></label>
+<p class="s">La media serve a stimare le detrazioni, che dipendono dal reddito di tutto l'anno. Se la lasci vuota, uso i servizi del mese.</p></div>
+<details class="k" id="gimp"><summary><h2>Importi delle indennità</h2></summary><p class="s">Valori lordi. Se sul cedolino trovi importi diversi, correggili qui.</p><div id="imp"></div>
+<p><button class="act lk" id="rip">Ripristina gli importi iniziali</button></p></details>
+<div class="k"><h2>I tuoi dati</h2><p class="s" id="dove">Si salvano solo su questo dispositivo.</p>
+<p><button class="act lar" id="esporta">Copia i miei dati</button></p>
+<details id="rip2"><summary>Ripristina da una copia</summary><label class="f"><span>Incolla qui la copia: di norma sostituisce i dati presenti</span><textarea id="testo" rows="4" autocomplete="off" spellcheck="false"></textarea></label><p><button class="act" id="importa">Ripristina</button></p></details>
+<p id="esito" role="status"></p></div>
 <p class="s">App indipendente, non collegata alla Polizia di Stato né al Ministero dell'Interno.</p></section>
 </main>
 <dialog id="dg" aria-labelledby="dt"></dialog>
@@ -168,12 +197,13 @@ function giorno(c,d){
  if(g.rep)v.rep=1;
  if(t==="r"||t==="f"){if(t==="r")for(const k of["sf","sn","sx"])if(g[k])v[k]=g[k];return o}
  let[,,a,b]=T.turni.find(x=>x[0]===t)||[0,0,g.da??8,g.a??14];if(b<=a)b+=24;
- const pr=g.pr||0,dp=g.dp||0,Q=.25,notte=h=>{const x=(h+48)%24;return x>=22||x<6},gio=h=>piu(d,Math.floor(h/24));
+ // programmato (art. 16 ANQ 2009): attaccato al turno, prima o dopo; pagato come lo straordinario normale oppure convertito in riposo compensativo
+ const pg=g.pg||0,pa=g.pgp?pg:0,po=pg-pa,pr=(g.pr||0)+pa,dp=(g.dp||0)+po,Q=.25,notte=h=>{const x=(h+48)%24;return x>=22||x<6},gio=h=>piu(d,Math.floor(h/24));
  Object.assign(o,{lavora:true,a,b});let n=0;
  for(let h=a;h<b;h+=Q)if(notte(h))n+=Q;
  v.not=g.not??n;
- const st=(x,y)=>{for(let h=x;h<y;h+=Q){const k=["sf","sn","sx"][(notte(h)?1:0)+(festivo(gio(h))?1:0)];v[k]=(v[k]||0)+Q}};
- st(a-pr,a);st(b,b+dp);
+ const st=(x,y,...dove)=>{for(let h=x;h<y;h+=Q){const k=["sf","sn","sx"][(notte(h)?1:0)+(festivo(gio(h))?1:0)];for(const z of dove)z[k]=(z[k]||0)+Q}};
+ st(a-pr,a-pa,v);st(b+po,b+dp,v);if(pg){if(g.rc)o.rc=pg;else{o.pg={};st(a-pa,a,v,o.pg);st(b,b+po,v,o.pg)}}
  // una sola indennità per turno; nelle festività particolari quella da 40 euro al posto della festiva
  const gg=b>24?[d,piu(d,1)]:[d];if(gg.some(particolare))v.sup=1;else if(gg.some(festivo))v.fes=1;
  // corpo di guardia: servizio interno, quindi niente servizi esterni né controllo del territorio
@@ -186,7 +216,7 @@ function giorno(c,d){
  // doppio: 9 ore continuative senza contare le due pause pasto da mezz'ora, coprendo sia 14-15 sia 20-21 (circolare 12694 del 29 luglio 2019)
  const x=a-pr,y=b+dp,spetta=x<=14&&y>=21&&y-x>=10?2:(x<=14&&y>=15)||(x<=19&&y>=20)?1:0;o.bp=+(g.bp??(c.u.bp?spetta:0));
  return o}
-function sommaMese(c,m){const v={};let bp=0,turni=0,pieni=0;for(let i=1;i<=giorniMese(m);i++){const x=giorno(c,m+"-"+String(i).padStart(2,"0"));if(x.t)pieni++;if(x.lavora)turni++;bp+=x.bp;for(const k in x.v)v[k]=(v[k]||0)+x.v[k]}return{v,bp,turni,pieni}}
+function sommaMese(c,m){const v={},pg={};let rc=0,bp=0,turni=0,pieni=0;for(let i=1;i<=giorniMese(m);i++){const x=giorno(c,m+"-"+String(i).padStart(2,"0"));if(x.t)pieni++;if(x.lavora)turni++;bp+=x.bp;rc+=x.rc||0;for(const k in x.v)v[k]=(v[k]||0)+x.v[k];for(const k in x.pg)pg[k]=(pg[k]||0)+x.pg[k]}return{v,pg,rc,bp,turni,pieni}}
 </script>
 <script>{
 const $=i=>document.getElementById(i),eur=x=>x.toLocaleString("it-IT",{style:"currency",currency:"EUR",useGrouping:"always"}),K="nettoindivisa.v1";
@@ -197,6 +227,8 @@ let S={p:{q:0,anni:0,serv:0,media:0,add:0,det:0,trat:0},imp:{},mesi:{},c:{q:[],g
 const P=()=>{const m=M(),o=S.p.vecchio||MC()<T.nuovoDal;return{...S.p,vecchio:!!S.p.vecchio||S.mese<T.nuovoDal,oreVecchie:o,add:m.add??S.p.add,trat:m.trat??S.p.trat}};
 const ORE=()=>riga2({...S.p,vecchio:P().oreVecchie});
 const RIGHE=()=>[["sf","Straordinario feriale","ore",ORE()[4]],["sn","Straordinario notturno o festivo","ore",ORE()[5]],["sx","Straordinario notturno festivo","ore",ORE()[6]],...T.ind.map(([k,n,u,v,f])=>[k,n,u,S.imp[k]??v,f])];
+// gruppi della scheda Servizi e del riepilogo dei turni; con * il gruppo è richiudibile
+const GRUPPI=[["Straordinario",["sf","sn","sx"],"Il programmato si paga come quello normale: metti qui il totale delle ore."],["Notti e festivi",["not","fes","sup"]],["Servizi esterni e territorio",["est","cts","ctn"]],["Ordine pubblico",["ops","opr","opf"]],["Riposi",["com"]],["*Una volta l'anno (FESI)",["pro","rep","cam"],"Nel 2026 a luglio. Usale solo nel mese in cui arrivano."]];
 const M=()=>S.mesi[S.mese]??={},MC=()=>spostaMese(S.mese,-T.ritardo);
 // dai turni arrivano solo le voci pagate ogni mese; quelle del FESI si pagano una volta l'anno
 const daTurni=()=>{const v=sommaMese(S.c,MC()).v;for(const x of T.ind)if(x[4])delete v[x[0]];return v};
@@ -213,8 +245,8 @@ function pulito(x){
  for(const m of chiavi(x?.mesi))if(/^\d{4}-(0[1-9]|1[0-2])$/.test(m)){const v=o(x.mesi[m]),w={};for(const k of NUM)if(n(v[k]))w[k]=v[k];if(v.tred===true)w.tred=true;if(typeof v.speciale==="boolean")w.speciale=v.speciale;for(const k of["vero","parte","add","trat"])if(n(v[k]))w[k]=v[k];if(Object.keys(w).length)mesi[m]=w}
  const giornoOk=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&!isNaN(Date.parse(d));
  for(const d of chiavi(c.gg))if(giornoOk(d)){const v=o(c.gg[d]),w={};if("spmnrof".includes(v.t||"-"))w.t=v.t;
-  for(const k of["pr","dp","not","sf","sn","sx"])if(n(v[k]))w[k]=v[k];for(const k of["da","a"])if(n(v[k])&&v[k]<=24)w[k]=Math.floor(v[k]);
-  if(["ops","opr","opf"].includes(v.op))w.op=v.op;for(const k of["cdg","est","ct","rep","com","cam"])if(typeof v[k]==="boolean")w[k]=v[k];if([0,1,2].includes(+v.bp)&&["boolean","number"].includes(typeof v.bp))w.bp=+v.bp;
+  for(const k of["pr","dp","pg","not","sf","sn","sx"])if(n(v[k]))w[k]=v[k];for(const k of["da","a"])if(n(v[k])&&v[k]<=24)w[k]=Math.floor(v[k]);
+  if(["ops","opr","opf"].includes(v.op))w.op=v.op;for(const k of["pgp","rc","cdg","est","ct","rep","com","cam"])if(typeof v[k]==="boolean")w[k]=v[k];if([0,1,2].includes(+v.bp)&&["boolean","number"].includes(typeof v.bp))w.bp=+v.bp;
   if(Object.keys(w).length)gg[d]=w}
  for(const k of["est","ct","bp"])if(typeof o(c.u)[k]==="boolean")u[k]=c.u[k];
  return{p:q,imp,mesi,c:{q:(Array.isArray(c.q)?c.q:[]).filter(y=>giornoOk(y?.d)&&Number.isInteger(y.i)&&y.i>=-1&&y.i<5).map(y=>({d:y.d,i:y.i})).sort((a,b)=>a.d<b.d?-1:1),gg,u}}}
@@ -252,19 +284,23 @@ async function sincronizza(){
 addEventListener("online",()=>programma(0));
 document.addEventListener("visibilitychange",()=>{sincronizza()});
 const riga=(n,v,c="")=>`<div class="r ${c}"><span>${n}</span><span class="v">${v}</span></div>`;
-function conta(){const pm=P();ris=calcola(pm,E(),S.imp);const r=ris;$("net").textContent=eur(r.netto);$("sub").textContent=`netto stimato di ${nomeMese(S.mese)}, ${E().speciale?`senza i servizi di ${nomeMese(MC())}${r.parte?`: ${eur(r.parte.netto)} netti arrivano a parte con l'emissione speciale`:", pagati a parte"}`:`con i servizi di ${nomeMese(MC())}`}. Lordo ${eur(r.lordo)}, contratto ${pm.vecchio?"vecchio":"nuovo"}.`;
- const m=x=>"−"+eur(x);
- $("voci").innerHTML=r.comp.map(([n,v])=>riga(n,eur(v))).join("")+riga("Totale lordo",eur(r.lordo),"tot")
- +riga("Contributo pensione 8,80%",m(r.pens),"neg")+riga("Fondo credito 0,35%",m(r.cred),"neg")+riga("Contributi sui sei scatti (15%)",m(r.magg),"neg")+riga("Buonuscita (TFS), 2,50% sull'80%",m(r.tfs),"neg")
- +riga("IRPEF prima delle detrazioni",m(r.lorda),"neg")+riga("Detrazione lavoro dipendente",eur(r.dl))+(r.dc?riga("Detrazione taglio del cuneo",eur(r.dc)):"")+(r.da?riga("Altre detrazioni",eur(r.da)):"")
- +(pm.add?riga("Addizionali",m(pm.add),"neg"):"")+(pm.trat?riga("Altre trattenute",m(pm.trat),"neg"):"")+riga("Netto stimato",eur(r.netto),"tot")
- +(r.parte?`<h2>Pagati a parte</h2><p class="s">Servizi di ${nomeMese(MC())}, con l'emissione speciale.</p>`+r.parte.comp.map(([n,v])=>riga(n,eur(v))).join("")+riga("Totale lordo",eur(r.parte.lordo),"tot")+riga("Contributi",m(r.parte.contr),"neg")+riga("IRPEF ad aliquota massima",m(r.parte.tasse),"neg")+riga("Netto a parte",eur(r.parte.netto),"tot"):"");
+function conta(){const pm=P();ris=calcola(pm,E(),S.imp);const r=ris;$("net").textContent=eur(r.netto);$("sub").innerHTML=`<b>Netto stimato di ${nomeMese(S.mese)}</b> ${E().speciale?`senza i servizi di ${nomeMese(MC())}${r.parte?`: ${eur(r.parte.netto)} netti arrivano a parte con l'emissione speciale`:", pagati a parte"}`:`con i servizi di ${nomeMese(MC())}`}. Lordo ${eur(r.lordo)}, contratto ${pm.vecchio?"vecchio":"nuovo"}.`;
+ const m=x=>"−"+eur(x),contr=r2(r.pens+r.cred+r.magg+r.tfs),tasse=r2(r.netta+(pm.add||0)),altre=pm.trat||0,k=(t,h)=>`<div class="k"><h2>${t}</h2>${h}</div>`,pz=(c,n,x)=>`<span><u class="${c}"></u>${n}<b>${eur(x)}</b></span>`;
+ $("voci").innerHTML=`<div class="k"><h2>Dove va il lordo</h2><div class="bar" aria-hidden="true"><i class="c1" style="flex:${r.netto}"></i><i class="c2" style="flex:${r2(contr+altre)}"></i><i class="c3" style="flex:${tasse}"></i></div><div class="tre">${pz("c1","Netto",r.netto)}${pz("c2","Trattenute",r2(contr+altre))}${pz("c3","Tasse",tasse)}</div></div>`
+ +k("Cosa ti danno",r.comp.map(([n,v])=>riga(n,eur(v))).join("")+riga("Totale lordo",eur(r.lordo),"tot"))
+ +k("Contributi",riga("Contributo pensione 8,80%",m(r.pens),"neg")+riga("Fondo credito 0,35%",m(r.cred),"neg")+riga("Contributi sui sei scatti (15%)",m(r.magg),"neg")+riga("Buonuscita (TFS), 2,50% sull'80%",m(r.tfs),"neg")+riga("Totale contributi",m(contr),"tot"))
+ +k("Tasse",riga("IRPEF prima delle detrazioni",m(r.lorda),"neg")+riga("Detrazione lavoro dipendente",eur(r.dl))+(r.dc?riga("Detrazione taglio del cuneo",eur(r.dc)):"")+(r.da?riga("Altre detrazioni",eur(r.da)):"")
+ +(pm.add?riga("Addizionali",m(pm.add),"neg"):"")+riga("Totale tasse",m(tasse),"tot"))
+ +`<div class="k">${pm.trat?riga("Altre trattenute",m(pm.trat),"neg"):""}${riga("Netto stimato",eur(r.netto),"tot")}</div>`
+ +(r.parte?k("Pagati a parte",`<p class="s">Servizi di ${nomeMese(MC())}, con l'emissione speciale.</p>`+r.parte.comp.map(([n,v])=>riga(n,eur(v))).join("")+riga("Totale lordo",eur(r.parte.lordo),"tot")+riga("Contributi",m(r.parte.contr),"neg")+riga("IRPEF ad aliquota massima",m(r.parte.tasse),"neg")+riga("Netto a parte",eur(r.parte.netto),"tot")):"");
  const cv=M(),df=(n,v,x)=>{const d=r2(x-v);return riga(`${n}<small>vero ${eur(v)}, stima ${eur(x)}</small>`,(d>0?"+":d<0?"−":"")+eur(Math.abs(d)))};
  $("diff").innerHTML=(cv.vero?df("Stima rispetto al cedolino",cv.vero,r.netto):"")+(cv.parte&&r.parte?df("Stima rispetto al pagamento a parte",cv.parte,r.parte.netto):"");$("fparte").hidden=!r.parte&&!cv.parte;salva()}
 function disegna(){
  $("mese").value=S.mese;$("tred").checked=!!M().tred;$("spec").checked=!!E().speciale;for(const k of["vero","parte","add","trat"]){const c=$("c-"+k);if(document.activeElement!==c)c.value=M()[k]===undefined?"":String(M()[k]).replace(".",",");if(S.p[k])c.placeholder=`${it(S.p[k])} dal Profilo`}const e=E(),dt=daTurni();turni();
  $("origine").textContent=Object.keys(dt).length?`Queste quantità arrivano dai turni di ${nomeMese(MC())}. Se ne cambi una qui, vale quella scritta a mano.`:"Gli straordinari e le indennità arrivano di solito due mesi dopo il servizio. Scrivili qui oppure segna i giorni nella scheda Turni.";
- $("acc").innerHTML=RIGHE().map(([k,n,u,v,f])=>`${k==="pro"?'<h2>Pagate una volta l\'anno</h2><p class="s">Con il fondo FESI, nel 2026 a luglio. Usale solo nel mese in cui arrivano.</p>':""}<div class="r"><label for="a-${k}">${n}<small>${eur(v)} lordi, in ${u}${dt[k]&&M()[k]!==undefined&&M()[k]!==dt[k]?`. Dai turni: ${it(dt[k])}`:""}</small></label><span class="st"><button data-k="${k}" data-d="-1" aria-label="Meno ${n}">−</button><input id="a-${k}" data-k="${k}" inputmode="decimal" value="${String(e[k]||0).replace(".",",")}"><button data-k="${k}" data-d="1" aria-label="Più ${n}">+</button></span></div>`).join("");
+ const pas=([k,n,u,v])=>`<div class="r"><label for="a-${k}">${n}<small>${eur(v)} lordi, in ${u}${dt[k]&&M()[k]!==undefined&&M()[k]!==dt[k]?`. Dai turni: ${it(dt[k])}`:""}</small></label><span class="st"><button data-k="${k}" data-d="-1" aria-label="Meno ${n}">−</button><input id="a-${k}" ${e[k]?"":'class="zero"'} data-k="${k}" inputmode="decimal" value="${String(e[k]||0).replace(".",",")}"><button data-k="${k}" data-d="1" aria-label="Più ${n}">+</button></span></div>`,RR=RIGHE(),sm=sommaMese(S.c,MC()),prg=r2(Object.values(sm.pg).reduce((a,b)=>a+b,0));
+ const aperto=$("fesi")?.open;$("acc").innerHTML=GRUPPI.map(([t,ks,nt])=>{const h=(t==="Straordinario"&&prg?`<p class="s">Dai turni, ${it(prg)} ore sono di straordinario programmato: sono già comprese qui.</p>`:nt?`<p class="s">${nt}</p>`:"")+RR.filter(x=>ks.includes(x[0])).map(pas).join("");
+  return t[0]==="*"?`<details class="k" id="fesi" ${aperto||RR.some(x=>ks.includes(x[0])&&e[x[0]])?"open":""}><summary><h2>${t.slice(1)}</h2></summary>${h}</details>`:`<div class="k"><h2>${t}</h2>${h}</div>`}).join("");
  qualifiche();$("contr").value=S.p.vecchio?1:0;if(document.activeElement!==$("serv"))$("serv").value=S.p.serv;for(const k of["media","add","det","trat"])$(k).value=S.p[k]?String(S.p[k]).replace(".",","):"";
  $("imp").innerHTML=T.ind.map(([k,n,,v,c])=>`<div class="r"><label for="i-${k}">${n}${c?"<small>con il FESI</small>":""}</label><input class="n" id="i-${k}" data-i="${k}" inputmode="decimal" value="${(S.imp[k]??v).toFixed(2).replace(".",",")}"></div>`).join("")+`<div class="r"><label for="i-bp">Buono pasto<small>fuori dal cedolino</small></label><input class="n" id="i-bp" data-i="bp" inputmode="decimal" value="${(S.imp.bp??T.bp).toFixed(2).replace(".",",")}"></div>`;
  for(const t of["turni","mese","voci","prof"]){$("p-"+t).hidden=S.tab!==t;$("t-"+t).setAttribute("aria-selected",S.tab===t)}
@@ -274,30 +310,39 @@ function turni(){
  $("cm").textContent=nomeMese(m);
  $("guida").textContent=S.c.q.length?"Tocca un giorno per aggiungere straordinario e servizi.":"Tocca un giorno, scegli il turno che fai e poi «Fai partire la quinta da qui». Gli altri giorni si riempiono da soli.";
  for(let i=1;i<=n;i++){const d=m+"-"+String(i).padStart(2,"0"),g=giorno(S.c,d),t=g.t,nome=T.turni.find(q=>q[0]===t)?.[1]||NT[t]||"",st=["sf","sn","sx"].reduce((a,k)=>a+(g.v[k]||0),0);
-  h+=`<button class="g t-${t} ${festivo(d)&&!"sn".includes(t||"-")?"fe":""} ${d===oggi?"oggi":""}" data-g="${d}" ${i===1?`style="grid-column:${(new Date(d).getUTCDay()+6)%7+1}"`:""} aria-label="${i} ${nomeMese(m)}, ${nome||"nessun turno"}${g.lavora&&g.g.cdg?", corpo di guardia":""}${st?`, ${it(st)} ore di straordinario`:""}">${i}<i>${{p:"Pom.",m:"Matt."}[t]||nome}</i>${g.lavora&&g.g.cdg?"<small>CDG</small>":""}${st?`<small>+${it(st)} h</small>`:""}</button>`}
+  const pg=g.g.pg&&g.lavora?g.g.pg:0,alt=r2(st-(g.rc?0:pg));
+  h+=`<button class="g t-${t} ${particolare(d)?"su":festivo(d)?"fe":""} ${d===oggi?"oggi":""}" data-g="${d}" ${i===1?`style="grid-column:${(new Date(d).getUTCDay()+6)%7+1}"`:""} aria-label="${i} ${nomeMese(m)}, ${nome||"nessun turno"}${particolare(d)?", super festivo":festivo(d)?", festivo":""}${g.lavora&&g.g.cdg?", corpo di guardia":""}${alt?`, ${it(alt)} ore di straordinario`:""}${pg?`, ${it(pg)} ore di straordinario programmato`:""}"><u>${i}</u><i>${{p:"Pom.",m:"Matt."}[t]||nome}</i>${g.lavora&&g.g.cdg?"<small>CDG</small>":""}${alt?`<small>+${it(alt)}</small>`:""}${pg?`<small>P ${it(pg)}</small>`:""}</button>`}
  $("cal").innerHTML=h;
  const R=RIGHE(),voce=([k,nn,u,v])=>riga(`${nn}<small>${it(x.v[k])} × ${eur(v)}</small>`,eur(r2(x.v[k]*v))),men=R.filter(q=>x.v[q[0]]&&!q[4]),fe=R.filter(q=>x.v[q[0]]&&q[4]),tot=a=>r2(a.reduce((s,q)=>s+r2(x.v[q[0]]*q[3]),0)),vb=S.imp.bp??T.bp;
- $("somma").innerHTML=x.pieni?riga("Turni di servizio",x.turni)+men.map(voce).join("")+riga(`Lordo dei servizi<small>${E().speciale?"pagato a parte con l'emissione speciale":`nel cedolino di ${nomeMese(S.mese)}`}</small>`,eur(tot(men)),"tot")
-  +riga(`Buoni pasto<small>${x.bp} × ${eur(vb)}, fuori dal cedolino</small>`,eur(r2(x.bp*vb)))+(fe.length?riga(`Quota FESI<small>${fe.map(q=>q[1].toLowerCase()).join(", ")}: pagata una volta l'anno, non è nel netto</small>`,eur(tot(fe))):""):'<p class="s">Nessun turno segnato in questo mese.</p>';
+ const vp=R.slice(0,3).filter(q=>x.pg[q[0]]),op=r2(vp.reduce((a,q)=>a+x.pg[q[0]],0)),ore=men.filter(q=>q[0][0]==="s"&&q[0]!=="sup"),ind=men.filter(q=>!ore.includes(q));
+ $("somma").innerHTML=x.pieni?`<div class="k">${riga(`Lordo dei servizi<small>${x.turni} turni, ${E().speciale?"pagati a parte con l'emissione speciale":`nel cedolino di ${nomeMese(S.mese)}`}</small>`,eur(tot(men)),"tot")}</div>`
+  +(ore.length||x.rc?`<div class="k"><h2>Straordinario</h2>${ore.map(voce).join("")}${op?riga(`Di cui programmato<small>${it(op)} ore, già comprese sopra</small>`,eur(r2(vp.reduce((a,q)=>a+x.pg[q[0]]*q[3],0)))):""}${x.rc?riga("Programmato a riposo compensativo<small>Ore da recuperare, non pagate</small>",it(x.rc)+" ore"):""}</div>`:"")
+  +(ind.length?`<div class="k"><h2>Indennità</h2>${ind.map(voce).join("")}</div>`:"")
+  +`<div class="k"><h2>Fuori dal cedolino</h2>${riga(`Buoni pasto<small>${x.bp} × ${eur(vb)}</small>`,eur(r2(x.bp*vb)))}${fe.length?riga(`Quota FESI<small>${fe.map(q=>q[1].toLowerCase()).join(", ")}: pagata una volta l'anno, non è nel netto</small>`,eur(tot(fe))):""}</div>`:'<div class="k"><p class="s" style="margin:12px 0">Nessun turno segnato in questo mese.</p></div>';
  for(const b of document.querySelectorAll("[data-u]"))b.checked=!!S.c.u[b.dataset.u]}
 let G;
 function foglio(){
  const x=giorno(S.c,G),{t,g,v}=x,data=new Date(G).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"}),h=n=>String(n%24).padStart(2,"0"),y=$("dg").scrollTop;
- const passo=(k,n,s,val)=>`<div class="r"><label for="g-${k}">${n}<small>${s}</small></label><span class="st"><button data-s="${k}" data-d="-1" aria-label="Meno ${n}">−</button><input id="g-${k}" data-s="${k}" inputmode="decimal" value="${String(val||0).replace(".",",")}"><button data-s="${k}" data-d="1" aria-label="Più ${n}">+</button></span></div>`;
+ const passo=(k,n,s,val)=>`<div class="r"><label for="g-${k}">${n}<small>${s}</small></label><span class="st"><button data-s="${k}" data-d="-1" aria-label="Meno ${n}">−</button><input id="g-${k}" ${val?"":'class="zero"'} data-s="${k}" inputmode="decimal" value="${String(val||0).replace(".",",")}"><button data-s="${k}" data-d="1" aria-label="Più ${n}">+</button></span></div>`;
  const spunta=(k,n,s,on)=>`<label class="r"><span>${n}<small>${s}</small></span><input type="checkbox" data-c="${k}" ${on?"checked":""}></label>`;
  const tipi=[["sf","feriali"],["sn","notturne o festive"],["sx","notturne festive"]].filter(([k])=>v[k]).map(([k,n])=>`${it(v[k])} ${n}`).join(", "),im=k=>eur(S.imp[k]??T.ind.find(q=>q[0]===k)[3]);
- let c=`<div class="top"><h2 id="dt" style="margin:0">${data}</h2><button class="act" data-x="chiudi">Fatto</button></div>${festivo(G)?`<p class="s">${particolare(G)?"Festività particolare":"Giorno festivo"}</p>`:""}
- <div class="tt">${[...T.turni,["o","Altro orario"],["f","Assente"]].map(([k,n,a,b])=>`<button data-t="${k}" aria-pressed="${t===k}">${n}<small>${a!==undefined?`${a}-${b}`:k==="f"?"ferie, malattia":k==="o"&&t==="o"?`${x.a}-${x.b%24||24}`:""}</small></button>`).join("")}</div>`;
+ const rr=Object.fromEntries(RIGHE().map(q=>[q[0],q])),vale=r2(Object.keys(v).reduce((a,k)=>a+(rr[k]&&!rr[k][4]?r2(v[k]*rr[k][3]):0),0)),k=(n,h)=>`<div class="k"><h2>${n}</h2>${h}</div>`;
+ let c=`<div class="top"><h2 id="dt">${data}<small>${particolare(G)?"Super festivo":festivo(G)?"Giorno festivo":""}${festivo(G)&&vale?", ":""}${vale?`${festivo(G)?"servizi":"Servizi"} per ${eur(vale)} lordi`:""}</small></h2><button class="act" data-x="chiudi">Fatto</button></div>
+ <div class="tt">${[...T.turni,["o","Altro orario"],["f","Assente"]].map(([k,n,a,b])=>`<button data-t="${k}" class="${"rf".includes(k)?"":"t-"+k}" aria-pressed="${t===k}">${n}<small>${a!==undefined?`${a}-${b}`:k==="f"?"ferie, malattia":k==="o"&&t==="o"?`${x.a}-${x.b%24||24}`:""}</small></button>`).join("")}</div>`;
  const i=T.turni.findIndex(q=>q[0]===t),parte=S.c.q.some(q=>q.d===G&&q.i===i);
- if(i>=0)c+=parte?'<p class="s">La quinta parte da questo giorno.</p>':'<p><button class="act" data-x="quinta">Fai partire la quinta da qui</button></p>';
- if(t==="o")c+=`<div class="or"><label class="f"><span>Inizio</span><select data-o="da">${[...Array(24)].map((_,n)=>`<option value="${n}" ${n===x.a?"selected":""}>${h(n)}:00</option>`).join("")}</select></label><label class="f"><span>Fine</span><select data-o="a">${[...Array(24)].map((_,n)=>`<option value="${n+1}" ${(n+1)%24===x.b%24?"selected":""}>${h(n+1)}:00</option>`).join("")}</select></label></div>`;
- if(x.lavora)c+=passo("pr","Straordinario prima del turno","ore",g.pr)+passo("dp","Straordinario dopo il turno","ore",g.dp)+(tipi?`<p class="s">Ore pagate come: ${tipi}.</p>`:"")
-  +spunta("cdg","Corpo di guardia (CDG)","Toglie servizio esterno e controllo del territorio",g.cdg)+(g.cdg?"":spunta("est","Servizio esterno",im("est"),v.est))+(x.ct&&!g.cdg?spunta("ct","Controllo del territorio",im(x.ct),v[x.ct]):"")+`<label class="r"><span>Buoni pasto<small>${eur(S.imp.bp??T.bp)} l'uno, fuori dal cedolino. Il doppio spetta con almeno 9 ore di servizio, pause escluse, che coprono 14-15 e 20-21</small></span><select data-o="bp">${["Nessuno","1","2"].map((n,i)=>`<option value="${i}" ${i===x.bp?"selected":""}>${n}</option>`).join("")}</select></label>`
-  +`<label class="r"><span>Ordine pubblico<small>Turno di almeno 4 ore</small></span><select data-o="op">${[["","No"],["ops","In sede"],["opr","Fuori, senza pernotto"],["opf","Fuori sede"]].map(([k,n])=>`<option value="${k}" ${k===(g.op||"")?"selected":""}>${n}</option>`).join("")}</select></label>`
-  +passo("not","Ore di presenza notturna","tra le 22 e le 6, calcolate dal turno",v.not)+(v.fes||v.sup?`<p class="s">Aggiunta da sola: ${v.sup?"festività particolare":"presenza festiva"}, ${im(v.sup?"sup":"fes")}.</p>`:"")
-  +spunta("com","Richiamato nel giorno di riposo",im("com")+". Spunta se dovevi riposare e ti hanno fatto lavorare",v.com)+spunta("cam","Cambio turno",im("cam")+", con il FESI",v.cam);
- if(t==="r")c+='<p class="s">Se ti richiamano per un turno intero, scegli il turno fatto. Per sole ore di straordinario, scrivile qui.</p>'+passo("sf","Straordinario feriale","ore",g.sf)+passo("sn","Straordinario notturno o festivo","ore",g.sn)+passo("sx","Straordinario notturno festivo","ore",g.sx);
- if(t&&t!=="f")c+=spunta("rep","Reperibilità",im("rep")+", con il FESI",g.rep);
+ if(i>=0)c+=parte?'<p class="s">La quinta parte da questo giorno.</p>':'<p><button class="act lar" data-x="quinta">Fai partire la quinta da qui</button></p>';
+ if(t==="o")c+=`<div class="k or"><label class="f"><span>Inizio</span><select data-o="da">${[...Array(24)].map((_,n)=>`<option value="${n}" ${n===x.a?"selected":""}>${h(n)}:00</option>`).join("")}</select></label><label class="f"><span>Fine</span><select data-o="a">${[...Array(24)].map((_,n)=>`<option value="${n+1}" ${(n+1)%24===x.b%24?"selected":""}>${h(n+1)}:00</option>`).join("")}</select></label></div>`;
+ if(x.lavora){
+  // accordo quadro 2009, art. 16: al massimo 3 ore per turno e due volte a settimana
+  const lun=piu(G,-((new Date(G).getUTCDay()+6)%7)),volte=[...Array(7)].filter((_,n)=>{const y=giorno(S.c,piu(lun,n));return y.lavora&&y.g.pg}).length,av=[g.pg>3?"più di 3 ore in un turno":"",g.pg&&volte>2?`${volte} volte in questa settimana, di norma sono al massimo 2`:""].filter(Boolean).join("; ");
+  c+=k("Straordinario programmato",passo("pg","Ore programmate","al massimo 3 per turno",g.pg)+(g.pg?`<label class="r"><span>Quando</span><select data-o="pgp"><option value="0">Dopo il turno</option><option value="1" ${g.pgp?"selected":""}>Prima del turno</option></select></label>`+spunta("rc","A riposo compensativo","Le recuperi con un riposo e non te le pagano",g.rc):"")+(av?`<p class="avv">Controlla: ${av}.</p>`:""))
+  +k("Altro straordinario",passo("pr","Straordinario prima del turno","ore",g.pr)+passo("dp","Straordinario dopo il turno","ore",g.dp))+(tipi?`<p class="s tit">Ore di straordinario pagate in tutto: ${tipi}.</p>`:"")
+  +k("Servizio svolto",spunta("cdg","Corpo di guardia (CDG)","Toglie servizio esterno e controllo del territorio",g.cdg)+(g.cdg?"":spunta("est","Servizio esterno",im("est"),v.est))+(x.ct&&!g.cdg?spunta("ct","Controllo del territorio",im(x.ct),v[x.ct]):"")
+  +`<label class="r"><span>Ordine pubblico<small>Turno di almeno 4 ore</small></span><select data-o="op">${[["","No"],["ops","In sede"],["opr","Fuori, senza pernotto"],["opf","Fuori sede"]].map(([k,n])=>`<option value="${k}" ${k===(g.op||"")?"selected":""}>${n}</option>`).join("")}</select></label>`)
+  +k("Notte, festivi e pasti",passo("not","Ore di presenza notturna","tra le 22 e le 6, calcolate dal turno",v.not)+(v.fes||v.sup?riga(`${v.sup?"Festività particolare":"Presenza festiva"}<small>Aggiunta da sola</small>`,im(v.sup?"sup":"fes")):"")
+  +`<label class="r"><span>Buoni pasto<small>${eur(S.imp.bp??T.bp)} l'uno, fuori dal cedolino. Il doppio spetta con almeno 9 ore di servizio, pause escluse, che coprono 14-15 e 20-21</small></span><select data-o="bp">${["Nessuno","1","2"].map((n,i)=>`<option value="${i}" ${i===x.bp?"selected":""}>${n}</option>`).join("")}</select></label>`)}
+ if(t==="r")c+=k("Ore fatte a riposo",'<p class="s">Se ti richiamano per un turno intero, scegli il turno fatto. Per sole ore di straordinario, scrivile qui. Il programmato non è previsto nei giorni di riposo.</p>'+passo("sf","Straordinario feriale","ore",g.sf)+passo("sn","Straordinario notturno o festivo","ore",g.sn)+passo("sx","Straordinario notturno festivo","ore",g.sx));
+ if(t&&t!=="f")c+=k("Riposi, cambi e reperibilità",(x.lavora?spunta("com","Richiamato nel giorno di riposo",im("com")+". Accendi se dovevi riposare e ti hanno fatto lavorare",v.com)+spunta("cam","Cambio turno",im("cam")+", con il FESI",v.cam):"")+spunta("rep","Reperibilità",im("rep")+", con il FESI",g.rep));
  if(S.c.gg[G])c+='<p><button class="act lk" data-x="pulisci">Annulla le modifiche di questo giorno</button></p>';
  if(S.c.q.length&&t)c+='<p><button class="act lk" data-x="ferma">Ferma la quinta da questo giorno</button></p>';
  $("dg").innerHTML=c;$("dg").scrollTop=y}
@@ -312,7 +357,7 @@ $("dg").onclick=e=>{if(e.target===$("dg"))return $("dg").close();const b=e.targe
   // la nuova quinta decide i giorni seguenti; ferie e assenze restano
   for(const k in S.c.gg)if(k>=G&&S.c.gg[k].t!=="f")delete S.c.gg[k].t}
  agg()};
-$("dg").onchange=e=>{const{s,c,o}=e.target.dataset;if(s)gm()[s]=num(e.target.value);else if(c)gm()[c]=e.target.checked;else if(o)gm()[o]=o==="op"?e.target.value:+e.target.value;agg()};
+$("dg").onchange=e=>{const{s,c,o}=e.target.dataset;if(s)gm()[s]=num(e.target.value);else if(c)gm()[c]=e.target.checked;else if(o)gm()[o]=o==="op"?e.target.value:o==="pgp"?e.target.value==="1":+e.target.value;agg()};
 for(const[i,n]of[["prima",-1],["poi",1]])$(i).onclick=()=>{S.mese=spostaMese(S.mese,n);disegna()};
 $("vaioggi").onclick=()=>{S.mese=spostaMese(ora,T.ritardo);disegna()};
 for(const b of document.querySelectorAll("[data-u]"))b.onchange=()=>{S.c.u[b.dataset.u]=b.checked;disegna()};
@@ -322,8 +367,8 @@ function qualifiche(){const n=S.p.serv,ok=i=>{const[a,b]=T.carr[i];return n>=a&&
  if(!ok(q))t=`Con ${n} anni di servizio di norma non si è ${T.q[q][0]}: controlla la qualifica.`;
  else if(succ){const d=calcola({...S.p,q:succ,media:0},{}).netto-calcola({...S.p,media:0},{}).netto;t=`Passaggio successivo: ${T.q[succ][0]}, di norma a ${T.carr[succ][0]} anni di servizio${succ===5?", salvo motivi ostativi":" e dopo lo scrutinio"}. Senza servizi extra sono circa ${Math.round(d)} € netti in più al mese.`}
  $("avanz").textContent=t}
-for(const t of["turni","mese","voci","prof"])$("t-"+t).onclick=()=>{if(t==="turni"&&!S.c.q.length&&!Object.keys(S.c.gg).length)S.mese=spostaMese(ora,T.ritardo);S.tab=t;nota("");disegna()};
-$("acc").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;M()[k]=Math.max(0,(E()[k]||0)+ +b.dataset.d);$("a-"+k).value=String(M()[k]).replace(".",",");conta()};
+for(const t of["turni","mese","voci","prof"])$("t-"+t).onclick=()=>{scrollTo(0,0);if(t==="turni"&&!S.c.q.length&&!Object.keys(S.c.gg).length)S.mese=spostaMese(ora,T.ritardo);S.tab=t;nota("");disegna()};
+$("acc").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;M()[k]=Math.max(0,(E()[k]||0)+ +b.dataset.d);const c=$("a-"+k);c.value=String(M()[k]).replace(".",",");c.className=M()[k]?"":"zero";conta()};
 $("acc").oninput=e=>{M()[e.target.dataset.k]=num(e.target.value);conta()};
 for(const k of["vero","parte","add","trat"])$("c-"+k).oninput=e=>{if(e.target.value.trim())M()[k]=num(e.target.value);else delete M()[k];conta()};
 $("spec").onchange=e=>{M().speciale=e.target.checked;conta()};
