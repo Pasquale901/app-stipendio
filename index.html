@@ -67,10 +67,16 @@ dialog{width:100%;max-width:680px;max-height:88dvh;margin:auto auto 0;border:0;b
 <label class="r"><span>Aggiungi la tredicesima<small>Di solito a dicembre</small></span><input type="checkbox" id="tred"></label>
 <label class="r"><span>Servizi pagati a parte<small>Con l'emissione speciale di dicembre: non entrano in questo cedolino</small></span><input type="checkbox" id="spec"></label>
 <p><button class="act lk" id="zero">Cancella le modifiche a mano</button></p></section>
-<section id="p-voci" hidden><h2>Dal lordo al netto</h2><div id="voci"></div><p class="s">Stima non ufficiale: fa fede solo il cedolino NoiPA. Sono escluse le voci non elencate, gli arretrati e i conguagli di fine anno e di febbraio. Importi controllati il 29 dicembre 2026.</p><p><button class="act" id="copia">Copia il riepilogo</button></p></section>
+<section id="p-voci" hidden><h2>Dal lordo al netto</h2><div id="voci"></div>
+<h2>Il cedolino vero</h2><p class="s">Quando arriva, scrivi qui gli importi di questo mese: vedi subito di quanto si sbaglia la stima.</p>
+<label class="f"><span>Totale netto del cedolino (€)</span><input id="c-vero" inputmode="decimal"></label>
+<label class="f" id="fparte" hidden><span>Totale netto del pagamento a parte (€)</span><input id="c-parte" inputmode="decimal"></label>
+<label class="f"><span>Addizionali di questo mese (€)</span><input id="c-add" inputmode="decimal"></label>
+<label class="f"><span>Altre trattenute di questo mese (€)</span><input id="c-trat" inputmode="decimal"></label>
+<div id="diff"></div><p class="s">Stima non ufficiale: fa fede solo il cedolino NoiPA. Sono escluse le voci non elencate, gli arretrati e i conguagli di fine anno e di febbraio. Importi controllati il 29 dicembre 2026.</p><p><button class="act" id="copia">Copia il riepilogo</button></p></section>
 <section id="p-prof" hidden><div id="uscita" class="r" hidden><span>Sei entrato con il tuo codice<small>I dati sono legati al codice: rientrando li ritrovi</small></span><button class="act lk" id="esci">Esci</button></div>
 <h2>Il tuo profilo</h2>
-<label class="f"><span>Contratto</span><select id="contr"><option value="0">Nuovo, importi 2027</option><option value="1">Vecchio, finché NoiPA non aggiorna</option></select></label>
+<label class="f"><span>Contratto</span><select id="contr"><option value="0">Nuovo dal 2027, vecchio per i mesi prima</option><option value="1">Vecchio, finché NoiPA non aggiorna</option></select></label>
 <label class="f"><span>Anni di servizio compiuti, corso compreso</span><input id="serv" inputmode="numeric"></label>
 <label class="f"><span>Qualifica</span><select id="q"></select></label><p class="s" id="avanz"></p>
 <label class="f"><span>Media mensile di straordinari e indennità, lordi (€)</span><input id="media" inputmode="decimal"></label>
@@ -83,7 +89,7 @@ dialog{width:100%;max-width:680px;max-height:88dvh;margin:auto auto 0;border:0;b
 <p><button class="act lk" id="rip">Ripristina gli importi iniziali</button></p>
 <h2>I tuoi dati</h2><p class="s" id="dove">Si salvano solo su questo dispositivo.</p>
 <p><button class="act" id="esporta">Copia i miei dati</button></p>
-<details id="rip2"><summary>Ripristina da una copia</summary><label class="f"><span>Incolla qui la copia: sostituisce i dati presenti</span><textarea id="testo" rows="4" autocomplete="off" spellcheck="false"></textarea></label><button class="act" id="importa">Ripristina</button></details>
+<details id="rip2"><summary>Ripristina da una copia</summary><label class="f"><span>Incolla qui la copia: di norma sostituisce i dati presenti</span><textarea id="testo" rows="4" autocomplete="off" spellcheck="false"></textarea></label><button class="act" id="importa">Ripristina</button></details>
 <p class="s" id="esito" role="status"></p>
 <p class="s">App indipendente, non collegata alla Polizia di Stato né al Ministero dell'Interno.</p></section>
 </main>
@@ -111,6 +117,8 @@ ind:[["est","Servizi esterni","turni",6,0],["not","Presenza notturna","ore",4.30
 bp:7,ritardo:2,
 // ordine pubblico fuori sede: sul cedolino non paga contributi né IRPEF
 esenti:["opr","opf"],
+// primo mese con gli importi del contratto nuovo; lo straordinario segue il mese in cui è stato fatto
+nuovoDal:"2027-01",
 // cedolini i cui servizi arrivano prima e a parte, con l'emissione speciale di dicembre: gennaio 2027 per i servizi di novembre 2026 (circolare SIULP 18/12/2026)
 speciali:["2027-01"],
 // turni della quinta nell'ordine in cui si ripetono: chiave, nome, inizio, fine
@@ -125,12 +133,12 @@ const detCuneo=R=>R<=20000||R>40000?0:R<=32000?1000:1000*(40000-R)/8000;
 const fascia=n=>n>=32?3:n>=27?2:n>=17?1:0;
 const riga2=p=>{const q=T.q[p.q];if(!p.vecchio)return q;const[i,...o]=T.vecchio.q[p.q];return[q[0],q[1],i,q[3],...o]};
 function calcola(p,m,imp={}){
- const q=riga2(p),base=r2(q[1]*(p.vecchio?T.vecchio.punto:T.punto)/12),ivc=p.vecchio?r2(base*T.vecchio.ivc):0,stip=r2(base+ivc),ip=q[2],af=r2(T.af[q[3]][p.anni]/12),fisso=r2(stip+ip+af),comp=[["Stipendio",base]];if(ivc)comp.push(["Indennità di vacanza contrattuale",ivc]);comp.push(["Indennità pensionabile",ip]);
+ const q=riga2(p),qs=riga2({...p,vecchio:p.vecchio||p.oreVecchie}),base=r2(q[1]*(p.vecchio?T.vecchio.punto:T.punto)/12),ivc=p.vecchio?r2(base*T.vecchio.ivc):0,stip=r2(base+ivc),ip=q[2],af=r2(T.af[q[3]][p.anni]/12),fisso=r2(stip+ip+af),comp=[["Stipendio",base]];if(ivc)comp.push(["Indennità di vacanza contrattuale",ivc]);comp.push(["Indennità pensionabile",ip]);
  if(af)comp.push(["Assegno funzionale",af]);
  // acc = servizi pagati con lo stipendio, sp = servizi pagati a parte con emissione speciale, es = quota esente di ciascuno
  const acc={t:0,es:0,comp},sp={t:0,es:0,comp:[]};let tutto=0,fesi=0;
  const voce=(k,n,d,f)=>{const v=r2((m[k]||0)*d);if(!v)return;const g=m.speciale&&!f?sp:acc;g.comp.push([n,v]);g.t=r2(g.t+v);if(T.esenti.includes(k))g.es=r2(g.es+v);else{tutto+=v;if(f)fesi+=v}};
- [["sf","Straordinario feriale",4],["sn","Straordinario notturno o festivo",5],["sx","Straordinario notturno festivo",6]].forEach(([k,n,i])=>voce(k,n,q[i]));
+ [["sf","Straordinario feriale",4],["sn","Straordinario notturno o festivo",5],["sx","Straordinario notturno festivo",6]].forEach(([k,n,i])=>voce(k,n,qs[i]));
  for(const[k,n,,d,f]of T.ind)voce(k,n,imp[k]??d,f);
  const tred=m.tred?fisso:0;if(tred)comp.push(["Tredicesima",tred]);
  const mens=1+(tred?1:0),pc=T.pens+T.cred,ac=r2(acc.t-acc.es),pens=r2((fisso*mens+ac)*T.pens),cred=r2((fisso*mens+ac)*T.cred),tfs=r2((stip+af)*T.tfs*mens);
@@ -183,7 +191,10 @@ const $=i=>document.getElementById(i),eur=x=>x.toLocaleString("it-IT",{style:"cu
 const num=s=>{const x=parseFloat(String(s).replace(",","."));return x>0?x:0};
 const d=new Date(),ora=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
 let S={p:{q:0,anni:0,serv:0,media:0,add:0,det:0,trat:0},imp:{},mesi:{},c:{q:[],gg:{},u:{est:false,ct:false,bp:true}},mese:ora<"2027-01"?"2027-01":ora,tab:"mese"},ris;
-const RIGHE=()=>[["sf","Straordinario feriale","ore",riga2(S.p)[4]],["sn","Straordinario notturno o festivo","ore",riga2(S.p)[5]],["sx","Straordinario notturno festivo","ore",riga2(S.p)[6]],...T.ind.map(([k,n,u,v,f])=>[k,n,u,S.imp[k]??v,f])];
+// profilo del mese scelto: contratto in vigore, addizionali e trattenute se scritte per quel mese
+const P=()=>{const m=M(),o=S.p.vecchio||MC()<T.nuovoDal;return{...S.p,vecchio:!!S.p.vecchio||S.mese<T.nuovoDal,oreVecchie:o,add:m.add??S.p.add,trat:m.trat??S.p.trat}};
+const ORE=()=>riga2({...S.p,vecchio:P().oreVecchie});
+const RIGHE=()=>[["sf","Straordinario feriale","ore",ORE()[4]],["sn","Straordinario notturno o festivo","ore",ORE()[5]],["sx","Straordinario notturno festivo","ore",ORE()[6]],...T.ind.map(([k,n,u,v,f])=>[k,n,u,S.imp[k]??v,f])];
 const M=()=>S.mesi[S.mese]??={},MC=()=>spostaMese(S.mese,-T.ritardo);
 // dai turni arrivano solo le voci pagate ogni mese; quelle del FESI si pagano una volta l'anno
 const daTurni=()=>{const v=sommaMese(S.c,MC()).v;for(const x of T.ind)if(x[4])delete v[x[0]];return v};
@@ -197,7 +208,7 @@ function pulito(x){
  for(const[k,max]of[["q",T.q.length-1],["anni",3],["serv",45]])if(n(p[k])&&p[k]<=max)q[k]=Math.floor(p[k]);
  for(const k of["media","add","det","trat"])if(n(p[k]))q[k]=p[k];if(p.vecchio===true)q.vecchio=true;
  for(const k of[...NUM,"bp"])if(n(o(x?.imp)[k]))imp[k]=x.imp[k];
- for(const m of chiavi(x?.mesi))if(/^\d{4}-(0[1-9]|1[0-2])$/.test(m)){const v=o(x.mesi[m]),w={};for(const k of NUM)if(n(v[k]))w[k]=v[k];if(v.tred===true)w.tred=true;if(typeof v.speciale==="boolean")w.speciale=v.speciale;if(Object.keys(w).length)mesi[m]=w}
+ for(const m of chiavi(x?.mesi))if(/^\d{4}-(0[1-9]|1[0-2])$/.test(m)){const v=o(x.mesi[m]),w={};for(const k of NUM)if(n(v[k]))w[k]=v[k];if(v.tred===true)w.tred=true;if(typeof v.speciale==="boolean")w.speciale=v.speciale;for(const k of["vero","parte","add","trat"])if(n(v[k]))w[k]=v[k];if(Object.keys(w).length)mesi[m]=w}
  const giornoOk=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&!isNaN(Date.parse(d));
  for(const d of chiavi(c.gg))if(giornoOk(d)){const v=o(c.gg[d]),w={};if("spmnrof".includes(v.t||"-"))w.t=v.t;
   for(const k of["pr","dp","not","sf","sn","sx"])if(n(v[k]))w[k]=v[k];for(const k of["da","a"])if(n(v[k])&&v[k]<=24)w[k]=Math.floor(v[k]);
@@ -209,7 +220,7 @@ const INIZIO=pulito(S),impronta=x=>JSON.stringify(pulito(x));
 function carica(x){x=pulito(x);S.p={...INIZIO.p,...x.p};S.p.serv=x.p.serv??Math.max([0,17,27,32][S.p.anni],T.carr[S.p.q][0]);S.p.anni=fascia(S.p.serv);S.imp=x.imp;S.mesi=x.mesi;S.c={...x.c,u:{...INIZIO.c.u,...x.c.u}}}
 // due telefoni cambiati senza sentirsi: si tengono i giorni e i mesi di entrambi; dove dicono cose diverse vince il più recente
 function unisci(vecchi,nuovi){const a=pulito(vecchi),b=pulito(nuovi),cambiati=(x,y)=>Object.fromEntries(Object.entries(x).filter(([k,v])=>v!==y[k]));
- return{p:{...a.p,...cambiati(b.p,INIZIO.p)},imp:{...a.imp,...b.imp},mesi:{...a.mesi,...b.mesi},c:{q:[...a.c.q.filter(x=>!b.c.q.some(y=>y.d===x.d)),...b.c.q],gg:{...a.c.gg,...b.c.gg},u:{...a.c.u,...cambiati(b.c.u,INIZIO.c.u)}}}}
+ return{p:{...a.p,...cambiati(b.p,INIZIO.p)},imp:{...a.imp,...b.imp},mesi:Object.fromEntries([...new Set([...Object.keys(a.mesi),...Object.keys(b.mesi)])].map(m=>[m,{...a.mesi[m],...b.mesi[m]}])),c:{q:[...a.c.q.filter(x=>!b.c.q.some(y=>y.d===x.d)),...b.c.q],gg:{...a.c.gg,...b.c.gg},u:{...a.c.u,...cambiati(b.c.u,INIZIO.c.u)}}}}
 const avvisa=(t,grave)=>{$("salv").textContent=t;$("salv").hidden=!t;$("salv").className=grave?"":"q"};
 let ultima,locale=true;
 const scrivi=()=>{try{localStorage.setItem(K,JSON.stringify(S));locale=true}catch{locale=false}if(!locale&&!arch)avvisa("Attenzione: qui i dati non si salvano. Quando chiudi l'app li perdi.",true)};
@@ -239,15 +250,17 @@ async function sincronizza(){
 addEventListener("online",()=>programma(0));
 document.addEventListener("visibilitychange",()=>{sincronizza()});
 const riga=(n,v,c="")=>`<div class="r ${c}"><span>${n}</span><span class="v">${v}</span></div>`;
-function conta(){ris=calcola(S.p,E(),S.imp);const r=ris;$("net").textContent=eur(r.netto);$("sub").textContent=`netto stimato di ${nomeMese(S.mese)}, ${E().speciale?`senza i servizi di ${nomeMese(MC())}${r.parte?`: ${eur(r.parte.netto)} netti arrivano a parte con l'emissione speciale`:", pagati a parte"}`:`con i servizi di ${nomeMese(MC())}`}. Lordo ${eur(r.lordo)}, contratto ${S.p.vecchio?"vecchio":"nuovo"}.`;
+function conta(){const pm=P();ris=calcola(pm,E(),S.imp);const r=ris;$("net").textContent=eur(r.netto);$("sub").textContent=`netto stimato di ${nomeMese(S.mese)}, ${E().speciale?`senza i servizi di ${nomeMese(MC())}${r.parte?`: ${eur(r.parte.netto)} netti arrivano a parte con l'emissione speciale`:", pagati a parte"}`:`con i servizi di ${nomeMese(MC())}`}. Lordo ${eur(r.lordo)}, contratto ${pm.vecchio?"vecchio":"nuovo"}.`;
  const m=x=>"−"+eur(x);
  $("voci").innerHTML=r.comp.map(([n,v])=>riga(n,eur(v))).join("")+riga("Totale lordo",eur(r.lordo),"tot")
  +riga("Contributo pensione 8,80%",m(r.pens),"neg")+riga("Fondo credito 0,35%",m(r.cred),"neg")+riga("Contributi sui sei scatti (15%)",m(r.magg),"neg")+riga("Buonuscita (TFS), 2,50% sull'80%",m(r.tfs),"neg")
  +riga("IRPEF prima delle detrazioni",m(r.lorda),"neg")+riga("Detrazione lavoro dipendente",eur(r.dl))+(r.dc?riga("Detrazione taglio del cuneo",eur(r.dc)):"")+(r.da?riga("Altre detrazioni",eur(r.da)):"")
- +(S.p.add?riga("Addizionali",m(S.p.add),"neg"):"")+(S.p.trat?riga("Altre trattenute",m(S.p.trat),"neg"):"")+riga("Netto stimato",eur(r.netto),"tot")
- +(r.parte?`<h2>Pagati a parte</h2><p class="s">Servizi di ${nomeMese(MC())}, con l'emissione speciale.</p>`+r.parte.comp.map(([n,v])=>riga(n,eur(v))).join("")+riga("Totale lordo",eur(r.parte.lordo),"tot")+riga("Contributi",m(r.parte.contr),"neg")+riga("IRPEF ad aliquota massima",m(r.parte.tasse),"neg")+riga("Netto a parte",eur(r.parte.netto),"tot"):"");salva()}
+ +(pm.add?riga("Addizionali",m(pm.add),"neg"):"")+(pm.trat?riga("Altre trattenute",m(pm.trat),"neg"):"")+riga("Netto stimato",eur(r.netto),"tot")
+ +(r.parte?`<h2>Pagati a parte</h2><p class="s">Servizi di ${nomeMese(MC())}, con l'emissione speciale.</p>`+r.parte.comp.map(([n,v])=>riga(n,eur(v))).join("")+riga("Totale lordo",eur(r.parte.lordo),"tot")+riga("Contributi",m(r.parte.contr),"neg")+riga("IRPEF ad aliquota massima",m(r.parte.tasse),"neg")+riga("Netto a parte",eur(r.parte.netto),"tot"):"");
+ const cv=M(),df=(n,v,x)=>{const d=r2(x-v);return riga(`${n}<small>vero ${eur(v)}, stima ${eur(x)}</small>`,(d>0?"+":d<0?"−":"")+eur(Math.abs(d)))};
+ $("diff").innerHTML=(cv.vero?df("Stima rispetto al cedolino",cv.vero,r.netto):"")+(cv.parte&&r.parte?df("Stima rispetto al pagamento a parte",cv.parte,r.parte.netto):"");$("fparte").hidden=!r.parte&&!cv.parte;salva()}
 function disegna(){
- $("mese").value=S.mese;$("tred").checked=!!M().tred;$("spec").checked=!!E().speciale;const e=E(),dt=daTurni();turni();
+ $("mese").value=S.mese;$("tred").checked=!!M().tred;$("spec").checked=!!E().speciale;for(const k of["vero","parte","add","trat"]){const c=$("c-"+k);if(document.activeElement!==c)c.value=M()[k]===undefined?"":String(M()[k]).replace(".",",");if(S.p[k])c.placeholder=`${it(S.p[k])} dal Profilo`}const e=E(),dt=daTurni();turni();
  $("origine").textContent=Object.keys(dt).length?`Queste quantità arrivano dai turni di ${nomeMese(MC())}. Se ne cambi una qui, vale quella scritta a mano.`:"Gli straordinari e le indennità arrivano di solito due mesi dopo il servizio. Scrivili qui oppure segna i giorni nella scheda Turni.";
  $("acc").innerHTML=RIGHE().map(([k,n,u,v,f])=>`${k==="pro"?'<h2>Pagate una volta l\'anno</h2><p class="s">Con il fondo FESI, nel 2026 a luglio. Usale solo nel mese in cui arrivano.</p>':""}<div class="r"><label for="a-${k}">${n}<small>${eur(v)} lordi, in ${u}${dt[k]&&M()[k]!==undefined&&M()[k]!==dt[k]?`. Dai turni: ${it(dt[k])}`:""}</small></label><span class="st"><button data-k="${k}" data-d="-1" aria-label="Meno ${n}">−</button><input id="a-${k}" data-k="${k}" inputmode="decimal" value="${String(e[k]||0).replace(".",",")}"><button data-k="${k}" data-d="1" aria-label="Più ${n}">+</button></span></div>`).join("");
  qualifiche();$("contr").value=S.p.vecchio?1:0;if(document.activeElement!==$("serv"))$("serv").value=S.p.serv;for(const k of["media","add","det","trat"])$(k).value=S.p[k]?String(S.p[k]).replace(".",","):"";
@@ -310,6 +323,7 @@ function qualifiche(){const n=S.p.serv,ok=i=>{const[a,b]=T.carr[i];return n>=a&&
 for(const t of["turni","mese","voci","prof"])$("t-"+t).onclick=()=>{if(t==="turni"&&!S.c.q.length&&!Object.keys(S.c.gg).length)S.mese=spostaMese(ora,T.ritardo);S.tab=t;disegna()};
 $("acc").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;M()[k]=Math.max(0,(E()[k]||0)+ +b.dataset.d);$("a-"+k).value=String(M()[k]).replace(".",",");conta()};
 $("acc").oninput=e=>{M()[e.target.dataset.k]=num(e.target.value);conta()};
+for(const k of["vero","parte","add","trat"])$("c-"+k).oninput=e=>{if(e.target.value.trim())M()[k]=num(e.target.value);else delete M()[k];conta()};
 $("spec").onchange=e=>{M().speciale=e.target.checked;conta()};
 $("tred").onchange=e=>{M().tred=e.target.checked;conta()};
 $("mese").onchange=e=>{if(e.target.value)S.mese=e.target.value;disegna()};
@@ -342,7 +356,8 @@ async function collega(){
  if(arch){$("dove").textContent=`Si salvano su questo dispositivo e ${arch.dove}. Se cambi telefono li ritrovi entrando ${window.claude?"con lo stesso account":"con lo stesso codice di invito"}.`;sincronizza()}}
 $("esporta").onclick=async()=>{const t=JSON.stringify({netto:1,...pulito(S)});try{await navigator.clipboard.writeText(t);$("esito").textContent="Copiati. Incollali in una nota o in un messaggio a te stesso e conservali."}catch{$("testo").value=t;$("rip2").open=true;$("testo").select();$("esito").textContent="Copia il testo nel riquadro qui sotto e conservalo."}};
 $("importa").onclick=()=>{let x;try{x=JSON.parse($("testo").value.trim())}catch{}if(x?.netto!==1||!x.p)return $("esito").textContent="Questo testo non è una copia dei dati. Incollala tutta, dalla prima all'ultima parentesi.";
- carica(x);$("testo").value="";$("rip2").open=false;disegna();$("esito").textContent="Dati ripristinati."};
+ // "aggiungi": completa i dati presenti invece di sostituirli
+ carica(x.aggiungi?unisci(S,x):x);if(/^\d{4}-\d\d$/.test(x.mese))S.mese=x.mese;$("testo").value="";$("rip2").open=false;disegna();$("esito").textContent=x.aggiungi?"Dati aggiunti a quelli che avevi già.":"Dati ripristinati."};
 const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(avvia):avvia();
 if(!window.claude&&location.protocol==="https:"){
  navigator.serviceWorker?.register("sw.js").catch(()=>{});
