@@ -19,7 +19,8 @@ h1{font-size:17px;margin:0;font-weight:650}
 header input{background:#ffffff1f;color:#fff;border:0;color-scheme:dark}
 #net{font-size:clamp(46px,15vw,68px);line-height:1.05;font-weight:750;font-variant-numeric:tabular-nums;margin:18px 0 2px}
 #sub{margin:0;color:#d3def5}
-#salv{margin:8px 0 0;color:#fff;font-weight:600}
+#salv{margin:8px 0 0;color:#fff;font-weight:600}#salv.q{font-weight:400;font-size:14px;color:#d3def5}
+textarea{display:block;width:100%;font:14px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--ink);padding:10px;margin-bottom:10px}summary{min-height:44px;padding-top:10px;font-weight:600}
 nav{display:flex;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
 nav .w{display:flex;width:100%}
 nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--soft);font-family:inherit;font-weight:600;font-size:15px;min-height:50px}
@@ -78,8 +79,12 @@ dialog{width:100%;max-width:680px;max-height:88dvh;margin:auto auto 0;border:0;b
 <p class="s">Trovi questi tre importi sull'ultimo cedolino. Le addizionali e alcune ritenute hanno una scadenza: controlla quali valgono ancora nel mese scelto.</p>
 <h2>Importi delle indennità</h2><p class="s">Valori lordi. Se sul cedolino trovi importi diversi, correggili qui.</p><div id="imp"></div>
 <p><button class="act lk" id="rip">Ripristina gli importi iniziali</button></p>
+<h2>I tuoi dati</h2><p class="s" id="dove">Si salvano solo su questo dispositivo.</p>
+<p><button class="act" id="esporta">Copia i miei dati</button></p>
+<details id="rip2"><summary>Ripristina da una copia</summary><label class="f"><span>Incolla qui la copia: sostituisce i dati presenti</span><textarea id="testo" rows="4" autocomplete="off" spellcheck="false"></textarea></label><button class="act" id="importa">Ripristina</button></details>
+<p class="s" id="esito" role="status"></p>
 <p id="uscita" hidden><button class="act lk" id="esci">Esci da questo telefono</button></p>
-<p class="s">Profilo e turni restano solo su questo dispositivo. App indipendente, non collegata alla Polizia di Stato né al Ministero dell'Interno.</p></section>
+<p class="s">App indipendente, non collegata alla Polizia di Stato né al Ministero dell'Interno.</p></section>
 </main>
 <dialog id="dg" aria-labelledby="dt"></dialog>
 <script id="calc">
@@ -176,10 +181,53 @@ const daTurni=()=>{const v=sommaMese(S.c,MC()).v;for(const x of T.ind)if(x[4])de
 const E=()=>({...daTurni(),...M()});
 const nomeMese=m=>new Date(m+"-15").toLocaleDateString("it-IT",{month:"long",year:"numeric"}),oggi=`${ora}-${String(d.getDate()).padStart(2,"0")}`;
 const it=x=>x.toLocaleString("it-IT",{maximumFractionDigits:2});
-// se il telefono non salva, l'app lo dice invece di perdere i dati in silenzio
-const avvisa=t=>{$("salv").textContent=t;$("salv").hidden=!t};
-const salva=()=>{let ok=true;try{localStorage.setItem(K,JSON.stringify(S))}catch{ok=false}
- avvisa(!ok?"Attenzione: qui i dati non si salvano. Quando chiudi l'app li perdi.":window.claude?"Versione di prova dentro Claude: i dati restano solo qui e possono andare persi. Per l'uso di ogni giorno apri l'app dall'icona sulla schermata Home.":"")};
+// DATI. pulito() tiene solo valori previsti e in ordine fisso: serve per i confronti e per ciò che arriva da fuori (archivio, copia incollata).
+const NUM=["sf","sn","sx",...T.ind.map(x=>x[0])];
+function pulito(x){
+ const o=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{},n=v=>typeof v==="number"&&isFinite(v)&&v>=0,chiavi=v=>Object.keys(o(v)).sort(),p=o(x?.p),c=o(x?.c),q={},imp={},mesi={},gg={},u={};
+ for(const[k,max]of[["q",T.q.length-1],["anni",3],["serv",45]])if(n(p[k])&&p[k]<=max)q[k]=Math.floor(p[k]);
+ for(const k of["media","add","det","trat"])if(n(p[k]))q[k]=p[k];if(p.vecchio===true)q.vecchio=true;
+ for(const k of[...NUM,"bp"])if(n(o(x?.imp)[k]))imp[k]=x.imp[k];
+ for(const m of chiavi(x?.mesi))if(/^\d{4}-(0[1-9]|1[0-2])$/.test(m)){const v=o(x.mesi[m]),w={};for(const k of NUM)if(n(v[k]))w[k]=v[k];if(v.tred===true)w.tred=true;if(Object.keys(w).length)mesi[m]=w}
+ const giornoOk=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&!isNaN(Date.parse(d));
+ for(const d of chiavi(c.gg))if(giornoOk(d)){const v=o(c.gg[d]),w={};if("spmnrof".includes(v.t||"-"))w.t=v.t;
+  for(const k of["pr","dp","not","sf","sn","sx"])if(n(v[k]))w[k]=v[k];for(const k of["da","a"])if(n(v[k])&&v[k]<=24)w[k]=Math.floor(v[k]);
+  if(["ops","opr","opf"].includes(v.op))w.op=v.op;for(const k of["cdg","est","ct","bp","rep","com","cam"])if(typeof v[k]==="boolean")w[k]=v[k];
+  if(Object.keys(w).length)gg[d]=w}
+ for(const k of["est","ct","bp"])if(typeof o(c.u)[k]==="boolean")u[k]=c.u[k];
+ return{p:q,imp,mesi,c:{q:(Array.isArray(c.q)?c.q:[]).filter(y=>giornoOk(y?.d)&&Number.isInteger(y.i)&&y.i>=-1&&y.i<5).map(y=>({d:y.d,i:y.i})).sort((a,b)=>a.d<b.d?-1:1),gg,u}}}
+const INIZIO=pulito(S),impronta=x=>JSON.stringify(pulito(x));
+function carica(x){x=pulito(x);S.p={...INIZIO.p,...x.p};S.p.serv=x.p.serv??Math.max([0,17,27,32][S.p.anni],T.carr[S.p.q][0]);S.p.anni=fascia(S.p.serv);S.imp=x.imp;S.mesi=x.mesi;S.c={...x.c,u:{...INIZIO.c.u,...x.c.u}}}
+// due telefoni cambiati senza sentirsi: si tengono i giorni e i mesi di entrambi; dove dicono cose diverse vince il più recente
+function unisci(vecchi,nuovi){const a=pulito(vecchi),b=pulito(nuovi),cambiati=(x,y)=>Object.fromEntries(Object.entries(x).filter(([k,v])=>v!==y[k]));
+ return{p:{...a.p,...cambiati(b.p,INIZIO.p)},imp:{...a.imp,...b.imp},mesi:{...a.mesi,...b.mesi},c:{q:[...a.c.q.filter(x=>!b.c.q.some(y=>y.d===x.d)),...b.c.q],gg:{...a.c.gg,...b.c.gg},u:{...a.c.u,...cambiati(b.c.u,INIZIO.c.u)}}}}
+const avvisa=(t,grave)=>{$("salv").textContent=t;$("salv").hidden=!t;$("salv").className=grave?"":"q"};
+let ultima,locale=true;
+const scrivi=()=>{try{localStorage.setItem(K,JSON.stringify(S));locale=true}catch{locale=false}if(!locale&&!arch)avvisa("Attenzione: qui i dati non si salvano. Quando chiudi l'app li perdi.",true)};
+// agg = ora dell'ultima modifica; leg = versione già presente nell'archivio online
+const salva=()=>{const s=impronta(S);if(ultima!==undefined&&s!==ultima){S.agg=Math.max(Date.now(),(S.agg||0)+1);programma(1200)}ultima=s;scrivi()};
+// ARCHIVIO ONLINE: dentro Claude è l'account Claude, sul sito è /dati con il codice di invito
+let arch=null,occupato=false,timer;
+const programma=ms=>{if(!arch)return;clearTimeout(timer);timer=setTimeout(sincronizza,ms)};
+async function sincronizza(){
+ if(!arch)return;if(occupato)return programma(1500);occupato=true;clearTimeout(timer);
+ try{
+  const{chi,voce}=await arch.leggi();
+  // sul telefono ci sono i dati di un'altra persona: si mettono da parte, non si mescolano
+  if(S.chi&&S.chi!==chi){try{localStorage.setItem(K+"."+S.chi,JSON.stringify(S))}catch{}carica({});S.agg=0;delete S.leg;ultima=undefined}
+  S.chi=chi;
+  const mio=(S.agg||0)!==(S.leg||0),suo=voce&&voce.agg!==S.leg;
+  if(suo){
+   if(mio){carica(voce.agg>S.agg?unisci(S,voce.dati):unisci(voce.dati,S));S.agg=Math.max(Date.now(),voce.agg+1,S.agg+1)}
+   else{carica(voce.dati);S.agg=S.leg=voce.agg}
+   ultima=undefined;disegna();if($("dg").open)foglio()}
+  if(S.agg&&S.agg!==voce?.agg){const agg=S.agg;await arch.scrivi({agg,dati:pulito(S)},voce?.agg??null);S.leg=agg}
+  scrivi();avvisa(S.leg?`Dati salvati ${arch.dove}, controllati alle ${new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}.`:`I dati che scrivi si salvano ${arch.dove}.`);
+  if(S.agg!==(S.leg||0))setTimeout(()=>programma(800))
+ }catch(e){avvisa(locale?"Archivio online non raggiungibile: per ora i dati sono solo su questo dispositivo. Riprovo da solo.":"Attenzione: i dati non sono ancora salvati. Non chiudere l'app, riprovo da solo.",true);setTimeout(()=>programma(e?.riprova||30000))}
+ finally{occupato=false}}
+addEventListener("online",()=>programma(0));
+document.addEventListener("visibilitychange",()=>{sincronizza()});
 const riga=(n,v,c="")=>`<div class="r ${c}"><span>${n}</span><span class="v">${v}</span></div>`;
 function conta(){ris=calcola(S.p,E(),S.imp);const r=ris;$("net").textContent=eur(r.netto);$("sub").textContent=`netto stimato di ${nomeMese(S.mese)}, con i servizi di ${nomeMese(MC())}. Lordo ${eur(r.lordo)}, contratto ${S.p.vecchio?"vecchio":"nuovo"}.`;
  const m=x=>"−"+eur(x);
@@ -262,9 +310,27 @@ for(const k of["media","add","det","trat"])$(k).oninput=e=>{S.p[k]=num(e.target.
 $("imp").oninput=e=>{S.imp[e.target.dataset.i]=num(e.target.value);conta()};$("imp").addEventListener("change",disegna);
 $("rip").onclick=()=>{S.imp={};disegna()};
 $("copia").onclick=async e=>{const t=[...document.querySelectorAll("#voci .r")].map(r=>[...r.children].map(c=>c.textContent).join(": ")).join("\n");try{await navigator.clipboard.writeText(`Stima ${S.mese}, ${T.q[S.p.q][0]}\n`+t);e.target.textContent="Copiato"}catch{e.target.textContent="Copia non riuscita"}setTimeout(()=>e.target.textContent="Copia il riepilogo",1800)};
-const avvia=x=>{try{x=x?.p?x:JSON.parse(localStorage.getItem(K))}catch{}if(x?.p){S={...S,...x,p:{...S.p,...x.p}};S.p.serv=x.p.serv??Math.max([0,17,27,32][S.p.anni],T.carr[S.p.q][0]);S.p.anni=fascia(S.p.serv);
+const avvia=x=>{try{x=x?.p?x:JSON.parse(localStorage.getItem(K))}catch{x=null}if(x?.p){
  // dati salvati prima dei turni: gli zeri non devono coprire le quantità del calendario
- if(!x.c)for(const m of Object.values(S.mesi))for(const k in m)if(!m[k])delete m[k]}disegna()};
+ if(!x.c)for(const m of Object.values(x.mesi||{}))for(const k in m)if(!m[k])delete m[k];
+ carica(x);if(/^\d{4}-\d\d$/.test(x.mese))S.mese=x.mese;if(["turni","mese","voci","prof"].includes(x.tab))S.tab=x.tab;
+ S.agg=x.agg??(JSON.stringify(pulito(S))!==JSON.stringify(INIZIO)?1:0);for(const k of["leg","chi"])if(x[k])S[k]=x[k]}
+ disegna();collega()};
+async function collega(){
+ if(window.claude?.use){
+  const[db,user]=await Promise.all([claude.use("db"),claude.use("user")]),io=await user?.id();
+  if(!db||!io)return avvisa("Archivio online non disponibile: qui i dati possono andare persi. Fanne una copia dalla scheda Profilo.",true);
+  const doc=db.doc(`data/users/${io}/stato`);
+  arch={dove:"anche nel tuo account Claude",leggi:async()=>{const s=await doc.get();if(s.metadata?.fromCache)throw{riprova:3000};return{chi:io,voce:s.exists?s.data():null}},scrivi:v=>doc.set(v)}
+ }else if(location.protocol==="https:"&&!window.claude){
+  const chiedi=async o=>{const r=await fetch("/dati",{cache:"no-store",...o});if(!r.ok)throw{stato:r.status,riprova:r.status===409?500:0};return r.json()};
+  // il sito senza archivio risponde 404: l'app continua a salvare solo sul telefono
+  try{const r=await fetch("/dati",{cache:"no-store"});if(r.status===404)return}catch{}
+  arch={dove:"anche nell'archivio online",leggi:()=>chiedi(),scrivi:(v,prima)=>chiedi({method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({...v,prima})})}}
+ if(arch){$("dove").textContent=`Si salvano su questo dispositivo e ${arch.dove}. Se cambi telefono li ritrovi entrando ${window.claude?"con lo stesso account":"con lo stesso codice di invito"}.`;sincronizza()}}
+$("esporta").onclick=async()=>{const t=JSON.stringify({netto:1,...pulito(S)});try{await navigator.clipboard.writeText(t);$("esito").textContent="Copiati. Incollali in una nota o in un messaggio a te stesso e conservali."}catch{$("testo").value=t;$("rip2").open=true;$("testo").select();$("esito").textContent="Copia il testo nel riquadro qui sotto e conservalo."}};
+$("importa").onclick=()=>{let x;try{x=JSON.parse($("testo").value.trim())}catch{}if(x?.netto!==1||!x.p)return $("esito").textContent="Questo testo non è una copia dei dati. Incollala tutta, dalla prima all'ultima parentesi.";
+ carica(x);$("testo").value="";$("rip2").open=false;disegna();$("esito").textContent="Dati ripristinati."};
 const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(avvia):avvia();
 if(!window.claude&&location.protocol==="https:"){
  navigator.serviceWorker?.register("sw.js").catch(()=>{});

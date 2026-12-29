@@ -1,26 +1,11 @@
-// Accesso a inviti. Ogni persona ha un codice personale; qui c'è solo l'impronta SHA-256, da cui il codice non si ricava.
-// Per togliere una persona si cancella la sua riga: alla prossima apertura con internet non entra più.
-// Non scrivere qui nomi o codici. Nuovo invito: codice casuale di 16 caratteri, impronta di "netto-in-divisa:" + codice.
-const INVITI = new Set([
-  "d58c1bea9086d2302a8a22f18684fe7ce8904bd706f7ade169ce809d6b320969", // 1, proprietario
-  "eb9a3e3d281b5c3bb0245e09356d8303a46f7368b1312291b584117b0376a125", // 2
-  "6302c47de553d24fd808b569ae25e7f74573c1da09c9a6cfe038e1c2efff4453", // 3
-  "0dd7ddfa1408c4fd19327a03f829d14efa76b56fc8b88207dc14d140a77060ee", // 4
-  "08d5bf374d44e3111efc510139fc9f425ec934d28800d7efd4fb2b8c7595cb3a", // 5
-  "aca0b2b64a09835e4039d989c833e5c543300b6a0b736458decc52d69c5f8d95", // 6
-]);
-const BISCOTTO = "__Host-netto-invito", ANNO = 60 * 60 * 24 * 365;
+// Porta d'ingresso: senza un codice di invito valido risponde solo la pagina «Entra». I codici ammessi stanno in ../comune/inviti.js.
+import { BISCOTTO, leggi, pulisci, valido } from "../comune/inviti.js";
+
+const ANNO = 60 * 60 * 24 * 365;
 const COMUNI = { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "x-frame-options": "DENY", "referrer-policy": "no-referrer" };
 
 const biscotto = (valore, durata = ANNO) => `${BISCOTTO}=${valore}; Path=/; Max-Age=${durata}; Secure; HttpOnly; SameSite=Lax`;
-const leggi = (req) => (req.headers.get("cookie") || "").split(/;\s*/).find((c) => c.startsWith(BISCOTTO + "="))?.slice(BISCOTTO.length + 1) || "";
-const pulisci = (codice) => String(codice || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 
-async function valido(codice) {
-  if (codice.length !== 16) return false;
-  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("netto-in-divisa:" + codice));
-  return INVITI.has([...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join(""));
-}
 function risposta(corpo, stato, tipo, cookie) {
   return new Response(corpo, { status: stato, headers: { ...COMUNI, "content-type": tipo + "; charset=utf-8", ...(cookie && { "set-cookie": cookie }) } });
 }
@@ -64,7 +49,7 @@ button{font:inherit;font-weight:600;min-height:48px;border:0;border-radius:10px}
 <main class="w"><form id="f"><label>Codice di invito<input id="c" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" required></label>
 <button id="ok">Entra</button><p id="msg" role="status"></p></form>
 <p class="s">Conserva il codice: quando apri l'app dalla schermata Home per la prima volta può chiedertelo di nuovo. È personale, non passarlo ad altri.</p>
-<p class="s">Non ti chiediamo né nome né email. Profilo, turni e stipendio restano sul tuo telefono.</p></main>
+<p class="s">Non ti chiediamo né nome né email. Profilo e turni sono salvati sul telefono e in un archivio online cifrato, che si apre con il tuo codice: usalo anche su un telefono nuovo per ritrovarli.</p></main>
 <script>{
 const $=i=>document.getElementById(i);$("c").value=new URLSearchParams(location.hash.slice(1)).get("invito")||"";
 $("f").onsubmit=async e=>{e.preventDefault();$("ok").disabled=true;$("msg").textContent="";
