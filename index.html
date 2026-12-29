@@ -19,6 +19,7 @@ h1{font-size:17px;margin:0;font-weight:650}
 header input{background:#ffffff1f;color:#fff;border:0;color-scheme:dark}
 #net{font-size:clamp(46px,15vw,68px);line-height:1.05;font-weight:750;font-variant-numeric:tabular-nums;margin:18px 0 2px}
 #sub{margin:0;color:#d3def5}
+#nota{background:var(--field);border-left:4px solid var(--red);border-radius:9px;padding:12px;font-weight:600}#esito{font-weight:600}
 #salv{margin:8px 0 0;color:#fff;font-weight:600}#salv.q{font-weight:400;font-size:14px;color:#d3def5}
 textarea{display:block;width:100%;font:14px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--ink);padding:10px;margin-bottom:10px}summary{min-height:44px;padding-top:10px;font-weight:600}
 nav{display:flex;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
@@ -55,7 +56,7 @@ dialog{width:100%;max-width:680px;max-height:88dvh;margin:auto auto 0;border:0;b
 <header><div class="w"><div class="top"><h1>Netto in divisa</h1><input id="mese" type="month" aria-label="Mese"></div>
 <div id="net" aria-live="polite">0 €</div><p id="sub"></p><p id="salv" role="status" hidden></p></div></header>
 <nav><div class="w" role="tablist"><button role="tab" id="t-turni">Turni</button><button role="tab" id="t-mese">Servizi</button><button role="tab" id="t-voci">Calcolo</button><button role="tab" id="t-prof">Profilo</button></div></nav>
-<main class="w">
+<main class="w"><p id="nota" role="status" hidden></p>
 <section id="p-turni" hidden><div class="mm"><button class="ic" id="prima" aria-label="Mese precedente">‹</button><h2 id="cm"></h2><button class="ic" id="poi" aria-label="Mese successivo">›</button></div>
 <p class="s" id="guida"></p><div class="cal" id="cal"></div><p><button class="act lk" id="vaioggi">Vai a oggi</button></p>
 <h2>Riepilogo dei turni</h2><div id="somma"></div>
@@ -90,7 +91,7 @@ dialog{width:100%;max-width:680px;max-height:88dvh;margin:auto auto 0;border:0;b
 <h2>I tuoi dati</h2><p class="s" id="dove">Si salvano solo su questo dispositivo.</p>
 <p><button class="act" id="esporta">Copia i miei dati</button></p>
 <details id="rip2"><summary>Ripristina da una copia</summary><label class="f"><span>Incolla qui la copia: di norma sostituisce i dati presenti</span><textarea id="testo" rows="4" autocomplete="off" spellcheck="false"></textarea></label><button class="act" id="importa">Ripristina</button></details>
-<p class="s" id="esito" role="status"></p>
+<p id="esito" role="status"></p>
 <p class="s">App indipendente, non collegata alla Polizia di Stato né al Ministero dell'Interno.</p></section>
 </main>
 <dialog id="dg" aria-labelledby="dt"></dialog>
@@ -321,7 +322,7 @@ function qualifiche(){const n=S.p.serv,ok=i=>{const[a,b]=T.carr[i];return n>=a&&
  if(!ok(q))t=`Con ${n} anni di servizio di norma non si è ${T.q[q][0]}: controlla la qualifica.`;
  else if(succ){const d=calcola({...S.p,q:succ,media:0},{}).netto-calcola({...S.p,media:0},{}).netto;t=`Passaggio successivo: ${T.q[succ][0]}, di norma a ${T.carr[succ][0]} anni di servizio${succ===5?", salvo motivi ostativi":" e dopo lo scrutinio"}. Senza servizi extra sono circa ${Math.round(d)} € netti in più al mese.`}
  $("avanz").textContent=t}
-for(const t of["turni","mese","voci","prof"])$("t-"+t).onclick=()=>{if(t==="turni"&&!S.c.q.length&&!Object.keys(S.c.gg).length)S.mese=spostaMese(ora,T.ritardo);S.tab=t;disegna()};
+for(const t of["turni","mese","voci","prof"])$("t-"+t).onclick=()=>{if(t==="turni"&&!S.c.q.length&&!Object.keys(S.c.gg).length)S.mese=spostaMese(ora,T.ritardo);S.tab=t;nota("");disegna()};
 $("acc").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;M()[k]=Math.max(0,(E()[k]||0)+ +b.dataset.d);$("a-"+k).value=String(M()[k]).replace(".",",");conta()};
 $("acc").oninput=e=>{M()[e.target.dataset.k]=num(e.target.value);conta()};
 for(const k of["vero","parte","add","trat"])$("c-"+k).oninput=e=>{if(e.target.value.trim())M()[k]=num(e.target.value);else delete M()[k];conta()};
@@ -356,12 +357,21 @@ async function collega(){
   arch={dove:"anche nell'archivio online",leggi:()=>chiedi(),scrivi:(v,prima)=>chiedi({method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({...v,prima})})}}
  if(arch){$("dove").textContent=`Si salvano su questo dispositivo e ${arch.dove}. Se cambi telefono li ritrovi entrando ${window.claude?"con lo stesso account":"con lo stesso codice di invito"}.`;sincronizza()}}
 $("esporta").onclick=async()=>{const t=JSON.stringify({netto:1,...pulito(S)});try{await navigator.clipboard.writeText(t);$("esito").textContent="Copiati. Incollali in una nota o in un messaggio a te stesso e conservali."}catch{$("testo").value=t;$("rip2").open=true;$("testo").select();$("esito").textContent="Copia il testo nel riquadro qui sotto e conservalo."}};
-$("importa").onclick=()=>{let x;try{x=JSON.parse($("testo").value.trim())}catch{}if(x?.netto!==1||!x.p)return $("esito").textContent="Questo testo non è una copia dei dati. Incollala tutta, dalla prima all'ultima parentesi.";
+// il testo copiato da una chat può avere virgolette curve, spazi speciali o parole attorno: si tiene solo la parte tra parentesi
+const leggiCopia=()=>{const t=$("testo").value.replace(/[“”„«»″]/g,'"').replace(/[\u00a0\u200b\ufeff\r\n]/g," ");try{const x=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));return x?.netto===1&&x.p?x:null}catch{return null}};
+const nota=t=>{$("nota").textContent=t;$("nota").hidden=!t;scrollTo(0,0)};
+function importa(){const x=leggiCopia();if(!x){$("esito").textContent=$("testo").value.trim()?"Non riesco a leggere questo testo: forse ne manca un pezzo. Copialo di nuovo tutto, dalla prima all'ultima parentesi.":"Il riquadro è vuoto: incolla prima il testo.";return}
  // "aggiungi": completa i dati presenti invece di sostituirli
- carica(x.aggiungi?unisci(S,x):x);if(/^\d{4}-\d\d$/.test(x.mese))S.mese=x.mese;$("testo").value="";$("rip2").open=false;disegna();$("esito").textContent=x.aggiungi?"Dati aggiunti a quelli che avevi già.":"Dati ripristinati."};
+ carica(x.aggiungi?unisci(S,x):x);if(/^\d{4}-\d\d$/.test(x.mese))S.mese=x.mese;$("testo").value="";$("rip2").open=false;$("esito").textContent="";document.activeElement?.blur();S.tab="voci";disegna();
+ nota(x.aggiungi?"Fatto: ho aggiunto i dati. Cambia il mese in alto per vedere gli altri.":"Fatto: dati ripristinati.")}
+$("importa").onclick=importa;
+// una copia che si aggiunge non cancella niente: parte appena incollata
+$("testo").oninput=()=>{$("esito").textContent="";if(leggiCopia()?.aggiungi)importa()};
 const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(avvia):avvia();
 if(!window.claude&&location.protocol==="https:"){
- navigator.serviceWorker?.register("sw.js").catch(()=>{});
+ // la versione nuova si carica da sola, anche se l'app è rimasta aperta: i dati sono già salvati
+ if(navigator.serviceWorker){const prima=navigator.serviceWorker.controller;let fatto=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(prima&&!fatto){fatto=true;location.reload()}});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{})}
  // chiede al telefono di non cancellare i dati da solo quando manca spazio o l'app resta ferma
  navigator.storage?.persist?.().catch(()=>{});
  // l'uscita toglie anche la copia dell'app per l'uso senza internet; profilo e turni restano sul telefono
