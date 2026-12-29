@@ -10,6 +10,6 @@ App web che stima lo stipendio netto mensile del personale non dirigente della P
 - `sw.js`: fa funzionare l'app senza internet.
 - `manifest.webmanifest` e `icon-*.png`: nome e icona per la schermata Home.
 
-Per usarla fuori da Claude si pubblica su Netlify (`netlify.toml`): il progetto è collegato al repository e segue `main`. Con il repository privato il piano gratuito di Netlify blocca gli invii di chi non è membro dell'account: serve un avvio a mano (Trigger deploy) o un repository pubblico.
+Per usarla fuori da Claude si pubblica su Netlify (`netlify.toml`): il progetto è collegato al repository e segue `main`. Il repository è pubblico perché il piano gratuito di Netlify, con uno privato, pubblica solo gli invii del titolare dell'account.
 
-Non caricare qui cedolini, dati personali o codici di invito.
+Il repository è pubblico: non caricare qui cedolini, dati personali o codici di invito.
