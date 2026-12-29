@@ -70,14 +70,15 @@ summary h2{margin:0}
 .g i{font-style:normal;font-size:13px;font-weight:600}.g small{font-size:13px;font-weight:700;line-height:1.1;white-space:nowrap}
 .g.fe u{color:#fff;background:#b0142f}.g.su u{color:#fff;background:#b0142f}.su u::after,.leg .su::after{content:"★";font-size:13px;margin-left:1px}
 .g.oggi{outline:3px solid var(--cel);outline-offset:-1px}
-.t-s{background:var(--s)!important;color:#fff!important}.t-p{background:var(--p)!important;color:var(--scuro)!important}.t-m{background:var(--m)!important;color:var(--scuro)!important}.t-n{background:light-dark(#16264f,#3b55a0)!important;color:#fff!important}.t-o{background:var(--cel)!important;color:var(--scuro)!important}.g.t-f{opacity:.65}
+.t-s{background:var(--s)!important;color:#fff!important}.t-p{background:var(--p)!important;color:var(--scuro)!important}.t-m{background:var(--m)!important;color:var(--scuro)!important}.t-n{background:light-dark(#16264f,#3b55a0)!important;color:#fff!important}.t-o{background:var(--cel)!important;color:var(--scuro)!important}.g.t-f{opacity:.65}.g.fer,.tt .fer{background:#1c7446;color:#fff;opacity:1}
 .leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft);margin:12px 0 4px}.leg u{text-decoration:none;display:inline-block;min-width:20px;text-align:center;border-radius:10px;color:#fff;background:#b0142f;margin-right:6px;font-weight:700}.leg .su{padding:0 5px}
 .bar{display:flex;gap:3px;height:34px;margin:12px 0 10px;border-radius:10px;overflow:hidden}.bar i{min-width:3px}
 .tre{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px;margin-bottom:12px;font-size:14px;color:var(--soft)}.tre b{display:block;font:800 23px/1.1 var(--tit);color:var(--ink);font-variant-numeric:tabular-nums}.tre u{text-decoration:none;display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
 .c1{background:var(--act)}.c2{background:var(--cel)}.c3{background:#c62a45}
 dialog{width:100%;max-width:680px;max-height:92dvh;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;background:var(--bg);color:var(--ink);padding:0 14px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#050b18b3}
 dialog .top{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px 2px 10px}dialog .top h2{font-size:25px}dialog .top h2::first-letter{text-transform:uppercase}dialog .top small{display:block;font:500 14px/1.3 system-ui,-apple-system,sans-serif;color:var(--soft)}
-.tt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 16px}.tt [data-t=f]{grid-column:1/-1;min-height:52px}.tt button{min-height:62px;border:0;border-radius:14px;background:var(--card);color:var(--ink);font-weight:750;font-size:19px;line-height:1.1}.tt small{display:block;font-weight:550;font-size:14px;margin-top:2px}.tt [aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+.tt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 16px}.tt [data-t=f]{min-height:52px}.gio{font:800 26px/1 var(--tit);font-variant-numeric:tabular-nums;text-align:right}.gio small{font:400 13px/1.3 system-ui,-apple-system,sans-serif}.gio.no{color:var(--red)}#fe-mod .n{width:84px;text-align:center;font-weight:700}
+.tt button{min-height:62px;border:0;border-radius:14px;background:var(--card);color:var(--ink);font-weight:750;font-size:19px;line-height:1.1}.tt small{display:block;font-weight:550;font-size:14px;margin-top:2px}.tt .fer{background:#1c7446;color:#fff}.tt [aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
 .or{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .avv{color:var(--red);font-weight:600;font-size:14px}
 [hidden]{display:none!important}
@@ -90,6 +91,9 @@ dialog .top{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px 2p
 <main class="w"><p id="nota" role="status" hidden></p>
 <section id="p-turni" hidden><div class="k"><div class="mm"><button class="ic" id="prima" aria-label="Mese precedente">‹</button><h2 id="cm"></h2><button class="ic" id="poi" aria-label="Mese successivo">›</button></div>
 <p class="s" id="guida"></p><div class="cal" id="cal"></div><div class="leg"><span><u>7</u>festivo</span><span><u class="su">1</u>super festivo</span><span><b>P</b> programmato</span><span><i class="zz"></i>zona chiusa</span></div><p style="margin:0"><button class="act lk" id="vaioggi">Vai a oggi</button></p></div>
+<div class="k"><h2>Ferie e recuperi</h2><div id="ferie"></div>
+<details id="fe-apri"><summary>Scrivi i giorni che hai</summary><p class="s">Metti quelli che ti restano oggi. Da qui in poi si scalano da soli. Se svuoti una casella, la voce sparisce.</p><div id="fe-mod"></div>
+<label class="r"><span>Aggiungi un altro anno</span><select id="fe-anno"></select></label></details></div>
 <div id="somma"></div>
 <div class="k"><h2>Di solito, in ogni turno</h2><p class="s">Vale per tutti i turni. Nei singoli giorni puoi cambiarlo.</p>
 <label class="r"><span>Servizio esterno<small>Almeno 3 ore fuori dagli uffici</small></span><input type="checkbox" data-u="est"></label>
@@ -224,6 +228,13 @@ function giorno(c,d){
  // doppio: 9 ore continuative senza contare le due pause pasto da mezz'ora, coprendo sia 14-15 sia 20-21 (circolare 12694 del 29 luglio 2019)
  const x=a-pr,y=b+dp,spetta=x<=14&&y>=21&&y-x>=10?2:(x<=14&&y>=15)||(x<=19&&y>=20)?1:0;o.bp=+(g.bp??(c.u.bp?spetta:0));
  return o}
+// FERIE E RECUPERI. c.sal = {voce:{n: giorni disponibili, d: contati da questa data}}. Voci: fAAAA = ferie di quell'anno, rr, rf, l9.
+// Sul giorno: t "f" e as = voce da cui si scala. Un giorno che nella quinta è di riposo non si scala.
+const VOCE=/^(f20\d\d|rr|rf|l9)$/,nomeVoce=k=>({rr:"Recupero riposo",rf:"Recupero festivo",l9:"Legge 937"})[k]||"Ferie "+k.slice(1);
+const inFerie=(c,d)=>c.gg[d]?.t==="f"&&c.gg[d].as||"",eraRiposo=(c,d)=>turno({q:c.q,gg:{}},d)==="r";
+function saldo(c,k){const s=c.sal?.[k],usati=Object.keys(c.gg).filter(d=>d>=(s?.d||"")&&inFerie(c,d)===k&&!eraRiposo(c,d)).length;return{n:s?.n,usati,restano:s?r2(s.n-usati):null}}
+// ferie: prima l'anno più vecchio che ha ancora giorni; recuperi: la prima voce che ne ha
+function scegliVoce(c,d,rec){const k=rec?["rr","rf","l9"]:Object.keys(c.sal||{}).filter(x=>x[0]==="f").sort();return k.find(x=>saldo(c,x).restano>0)||(rec?"rr":k.pop()||"f"+d.slice(0,4))}
 function sommaMese(c,m){const v={},pg={};let rc=0,gen=0,bp=0,turni=0,pieni=0;for(let i=1;i<=giorniMese(m);i++){const x=giorno(c,m+"-"+String(i).padStart(2,"0"));if(x.t)pieni++;if(x.lavora)turni++;bp+=x.bp;rc+=x.rc||0;gen+=x.gen||0;for(const k in x.v)v[k]=(v[k]||0)+x.v[k];for(const k in x.pg)pg[k]=(pg[k]||0)+x.pg[k]}return{v,pg,rc,gen,bp,turni,pieni}}
 </script>
 <script>{
@@ -259,17 +270,18 @@ function pulito(x){
  for(const k of[...NUM,"bp","gen"])if(n(o(x?.imp)[k]))imp[k]=x.imp[k];
  for(const m of chiavi(x?.mesi))if(/^\d{4}-(0[1-9]|1[0-2])$/.test(m)){const v=o(x.mesi[m]),w={};for(const k of NUM)if(n(v[k]))w[k]=v[k];if(v.tred===true)w.tred=true;if(typeof v.speciale==="boolean")w.speciale=v.speciale;for(const k of["vero","parte","add","trat"])if(n(v[k]))w[k]=v[k];if(Object.keys(w).length)mesi[m]=w}
  const giornoOk=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&!isNaN(Date.parse(d));
- for(const d of chiavi(c.gg))if(giornoOk(d)){const v=o(c.gg[d]),w={};if("spmnrof".includes(v.t||"-"))w.t=v.t;
+ for(const d of chiavi(c.gg))if(giornoOk(d)){const v=o(c.gg[d]),w={};if("spmnrof".includes(v.t||"-"))w.t=v.t;if(w.t==="f"&&VOCE.test(v.as))w.as=v.as;
   for(const k of["pr","dp","pg","not","sf","sn","sx"])if(n(v[k]))w[k]=v[k];for(const k of["da","a"])if(n(v[k])&&v[k]<=24)w[k]=Math.floor(v[k]);
   if(["ops","opr","opf"].includes(v.op))w.op=v.op;for(const k of["pgp","rc","cdg","est","ct","rep","com","cam"])if(typeof v[k]==="boolean")w[k]=v[k];if([0,1,2].includes(+v.bp)&&["boolean","number"].includes(typeof v.bp))w.bp=+v.bp;
   if(Object.keys(w).length)gg[d]=w}
  for(const k of["est","ct","bp"])if(typeof o(c.u)[k]==="boolean")u[k]=c.u[k];
- return{p:q,imp,mesi,c:{q:(Array.isArray(c.q)?c.q:[]).filter(y=>giornoOk(y?.d)&&Number.isInteger(y.i)&&y.i>=-1&&y.i<5).map(y=>({d:y.d,i:y.i})).sort((a,b)=>a.d<b.d?-1:1),gg,u}}}
+const sl={};for(const k of chiavi(c.sal))if(VOCE.test(k)&&n(o(c.sal[k]).n)&&c.sal[k].n<=999&&giornoOk(c.sal[k].d))sl[k]={n:c.sal[k].n,d:c.sal[k].d};const fe=Object.keys(sl).length?{sal:sl}:{};
+ return{p:q,imp,mesi,c:{...fe,q:(Array.isArray(c.q)?c.q:[]).filter(y=>giornoOk(y?.d)&&Number.isInteger(y.i)&&y.i>=-1&&y.i<5).map(y=>({d:y.d,i:y.i})).sort((a,b)=>a.d<b.d?-1:1),gg,u}}}
 const INIZIO=pulito(S),impronta=x=>JSON.stringify(pulito(x));
 function carica(x){x=pulito(x);S.p={...INIZIO.p,...x.p};S.p.serv=x.p.serv??Math.max([0,17,27,32][S.p.anni],T.carr[S.p.q][0]);S.p.anni=fascia(S.p.serv);S.imp=x.imp;S.mesi=x.mesi;S.c={...x.c,u:{...INIZIO.c.u,...x.c.u}}}
 // due telefoni cambiati senza sentirsi: si tengono i giorni e i mesi di entrambi; dove dicono cose diverse vince il più recente
 function unisci(vecchi,nuovi){const a=pulito(vecchi),b=pulito(nuovi),cambiati=(x,y)=>Object.fromEntries(Object.entries(x).filter(([k,v])=>v!==y[k]));
- return{p:{...a.p,...cambiati(b.p,INIZIO.p)},imp:{...a.imp,...b.imp},mesi:Object.fromEntries([...new Set([...Object.keys(a.mesi),...Object.keys(b.mesi)])].map(m=>[m,{...a.mesi[m],...b.mesi[m]}])),c:{q:[...a.c.q.filter(x=>!b.c.q.some(y=>y.d===x.d)),...b.c.q],gg:{...a.c.gg,...b.c.gg},u:{...a.c.u,...cambiati(b.c.u,INIZIO.c.u)}}}}
+ return{p:{...a.p,...cambiati(b.p,INIZIO.p)},imp:{...a.imp,...b.imp},mesi:Object.fromEntries([...new Set([...Object.keys(a.mesi),...Object.keys(b.mesi)])].map(m=>[m,{...a.mesi[m],...b.mesi[m]}])),c:{q:[...a.c.q.filter(x=>!b.c.q.some(y=>y.d===x.d)),...b.c.q],gg:{...a.c.gg,...b.c.gg},u:{...a.c.u,...cambiati(b.c.u,INIZIO.c.u)},...(b.c.sal||a.c.sal?{sal:{...a.c.sal,...b.c.sal}}:{})}}}
 const avvisa=(t,grave)=>{$("salv").textContent=t;$("salv").hidden=!t;$("salv").className=grave?"":"q"};
 let ultima,locale=true;
 const scrivi=()=>{try{localStorage.setItem(K,JSON.stringify(S));locale=true}catch{locale=false}if(!locale&&!arch)avvisa("Attenzione: qui i dati non si salvano. Quando chiudi l'app li perdi.",true)};
@@ -324,9 +336,9 @@ function turni(){
  const m=MC(),n=giorniMese(m),x=sommaMese(S.c,m),NT={o:"Altro",f:"Assente"};let h=["lun","mar","mer","gio","ven","sab","dom"].map(g=>`<b>${g}</b>`).join("");
  $("cm").textContent=nomeMese(m);
  $("guida").textContent=S.c.q.length?"Tocca un giorno per aggiungere straordinario e servizi.":"Tocca un giorno, scegli il turno che fai e poi «Fai partire la quinta da qui». Gli altri giorni si riempiono da soli.";
- for(let i=1;i<=n;i++){const d=m+"-"+String(i).padStart(2,"0"),g=giorno(S.c,d),t=g.t,nome=T.turni.find(q=>q[0]===t)?.[1]||NT[t]||"",st=["sf","sn","sx"].reduce((a,k)=>a+(g.v[k]||0),0);
+ for(let i=1;i<=n;i++){const d=m+"-"+String(i).padStart(2,"0"),g=giorno(S.c,d),t=g.t,nome=T.turni.find(q=>q[0]===t)?.[1]||({f:"Ferie",r:"Recup.",l:"937"}[inFerie(S.c,d)[0]]||NT[t])||"",st=["sf","sn","sx"].reduce((a,k)=>a+(g.v[k]||0),0);
   const pg=g.g.pg&&g.lavora?g.g.pg:0,alt=r2(st-(g.rc?0:pg));
-  h+=`<button class="g t-${t} ${particolare(d)?"su":festivo(d)?"fe":""} ${d===oggi?"oggi":""} ${zona(d)?"":"zc"}" data-g="${d}" ${i===1?`style="grid-column:${(new Date(d).getUTCDay()+6)%7+1}"`:""} aria-label="${i} ${nomeMese(m)}, ${nome||"nessun turno"}${particolare(d)?", super festivo":festivo(d)?", festivo":""}${g.lavora&&g.g.cdg?", corpo di guardia":""}${g.gen?", ordine pubblico":""}${alt?`, ${it(alt)} ore di straordinario`:""}${pg?`, ${it(pg)} ore di straordinario programmato`:""}, zona ${zona(d)?"aperta":"chiusa"}"><u>${i}</u><i>${{p:"Pom.",m:"Matt."}[t]||nome}</i>${g.lavora&&g.g.cdg?"<small>CDG</small>":""}${g.gen?"<small>OP</small>":""}${alt?`<small>+${it(alt)}</small>`:""}${pg?`<small>P ${it(pg)}</small>`:""}</button>`}
+  h+=`<button class="g t-${t} ${particolare(d)?"su":festivo(d)?"fe":""} ${d===oggi?"oggi":""} ${zona(d)?"":"zc"} ${inFerie(S.c,d)?"fer":""}" data-g="${d}" ${i===1?`style="grid-column:${(new Date(d).getUTCDay()+6)%7+1}"`:""} aria-label="${i} ${nomeMese(m)}, ${nome||"nessun turno"}${particolare(d)?", super festivo":festivo(d)?", festivo":""}${g.lavora&&g.g.cdg?", corpo di guardia":""}${g.gen?", ordine pubblico":""}${alt?`, ${it(alt)} ore di straordinario`:""}${pg?`, ${it(pg)} ore di straordinario programmato`:""}, zona ${zona(d)?"aperta":"chiusa"}"><u>${i}</u><i>${{p:"Pom.",m:"Matt."}[t]||nome}</i>${g.lavora&&g.g.cdg?"<small>CDG</small>":""}${g.gen?"<small>OP</small>":""}${alt?`<small>+${it(alt)}</small>`:""}${pg?`<small>P ${it(pg)}</small>`:""}</button>`}
  $("cal").innerHTML=h;
  const R=RIGHE(),voce=([k,nn,u,v])=>riga(`${nn}<small>${it(x.v[k])} × ${eur(v)}</small>`,eur(r2(x.v[k]*v))),men=R.filter(q=>x.v[q[0]]&&!q[4]),fe=R.filter(q=>x.v[q[0]]&&q[4]),tot=a=>r2(a.reduce((s,q)=>s+r2(x.v[q[0]]*q[3]),0)),vb=S.imp.bp??T.bp,vg=S.imp.gen??T.gen;
  const vp=R.slice(0,3).filter(q=>x.pg[q[0]]),op=r2(vp.reduce((a,q)=>a+x.pg[q[0]],0)),ore=men.filter(q=>q[0][0]==="s"&&q[0]!=="sup"),ind=men.filter(q=>!ore.includes(q));
@@ -334,8 +346,17 @@ function turni(){
   +(ore.length||x.rc?`<div class="k"><h2>Straordinario</h2>${ore.map(voce).join("")}${op?riga(`Di cui programmato<small>${it(op)} ore, già comprese sopra</small>`,eur(r2(vp.reduce((a,q)=>a+x.pg[q[0]]*q[3],0)))):""}${x.rc?riga("Programmato a riposo compensativo<small>Ore da recuperare, non pagate</small>",it(x.rc)+" ore"):""}</div>`:"")
   +(ind.length?`<div class="k"><h2>Indennità</h2>${ind.map(voce).join("")}</div>`:"")
   +`<div class="k"><h2>Fuori dal cedolino</h2>${riga(`Buoni pasto<small>${x.bp} × ${eur(vb)}</small>`,eur(r2(x.bp*vb)))}${x.gen?riga(`Generi di conforto<small>${x.gen} × ${eur(vg)}, per l'ordine pubblico</small>`,eur(r2(x.gen*vg))):""}${fe.length?riga(`Quota FESI<small>${fe.map(q=>q[1].toLowerCase()).join(", ")}: pagata una volta l'anno, non è nel netto</small>`,eur(tot(fe))):""}</div>`:'<div class="k"><p class="s" style="margin:12px 0">Nessun turno segnato in questo mese.</p></div>';
+ saldi();
  for(const b of document.querySelectorAll("[data-u]"))b.checked=!!S.c.u[b.dataset.u]}
 let G;
+const gi=n=>`${it(n)} ${n===1?"giorno":"giorni"}`,ordine=(a,b)=>(a[0]==="f"?0:1)-(b[0]==="f"?0:1)||["rr","rf","l9"].indexOf(a)-["rr","rf","l9"].indexOf(b)||(a<b?-1:1);
+function saldi(){
+ const sal=S.c.sal||{},usate=Object.keys(S.c.gg).map(d=>inFerie(S.c,d)).filter(Boolean),k=[...new Set([...Object.keys(sal),...usate])].sort(ordine),Y=+oggi.slice(0,4),tf=r2(k.filter(x=>x[0]==="f"&&sal[x]).reduce((a,x)=>a+saldo(S.c,x).restano,0));
+ $("ferie").innerHTML=k.length?k.map(x=>{const q=saldo(S.c,x);return`<div class="r"><span>${nomeVoce(x)}<small>${q.restano===null?`${gi(q.usati)} sul calendario. Scrivi quanti ne avevi`:q.usati?`${q.usati===1?"segnato":"segnati"} ${it(q.usati)} su ${it(q.n)}`:"nessun giorno segnato"}</small></span><span class="gio ${q.restano<0?"no":""}">${q.restano===null?"–":it(q.restano)}<small> ${q.restano<0?"troppi segnati":q.restano===1?"giorno":"giorni"}</small></span></div>`}).join("")+(k.filter(x=>x[0]==="f"&&sal[x]).length>1?riga("Ferie in tutto",gi(tf),"tot"):""):'<p class="s">Scrivi quanti giorni ti restano, anno per anno. Quando li segni sul calendario si scalano da soli.</p>';
+ if(!$("fe-mod").contains(document.activeElement)||document.activeElement===document.body){
+  const v=[...new Set([...k,"f"+(Y-1),"f"+Y,"rr","rf","l9"])].sort(ordine);
+  $("fe-mod").innerHTML=v.map(x=>`<div class="r"><label for="fe-${x}">${nomeVoce(x)}</label><input class="n" id="fe-${x}" data-f="${x}" inputmode="decimal" autocomplete="off" placeholder="0" value="${sal[x]?String(sal[x].n).replace(".",","):""}"></div>`).join("");
+  $("fe-anno").innerHTML='<option value="">Scegli</option>'+[...Array(Y+2-2000)].map((_,i)=>Y+1-i).filter(y=>!v.includes("f"+y)).map(y=>`<option value="f${y}">${y}</option>`).join("")}}
 function foglio(){
  const x=giorno(S.c,G),{t,g,v}=x,data=new Date(G).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"}),h=n=>String(n%24).padStart(2,"0"),y=$("dg").scrollTop;
  const passo=(k,n,s,val)=>`<div class="r"><label for="g-${k}">${n}<small>${s}</small></label><span class="st"><button data-s="${k}" data-d="-1" aria-label="Meno ${n}">−</button><input id="g-${k}" ${val?"":'class="zero"'} data-s="${k}" inputmode="decimal" value="${String(val||0).replace(".",",")}"><button data-s="${k}" data-d="1" aria-label="Più ${n}">+</button></span></div>`;
@@ -343,7 +364,7 @@ function foglio(){
  const tipi=[["sf","feriali"],["sn","notturne o festive"],["sx","notturne festive"]].filter(([k])=>v[k]).map(([k,n])=>`${it(v[k])} ${n}`).join(", "),im=k=>eur(S.imp[k]??T.ind.find(q=>q[0]===k)[3]);
  const rr=Object.fromEntries(RIGHE().map(q=>[q[0],q])),vale=r2(Object.keys(v).reduce((a,k)=>a+(rr[k]&&!rr[k][4]?r2(v[k]*rr[k][3]):0),0)),k=(n,h)=>`<div class="k"><h2>${n}</h2>${h}</div>`;
  let c=`<div class="top"><h2 id="dt">${data}<small>Zona ${zona(G)?"aperta":"chiusa"}${particolare(G)?", super festivo":festivo(G)?", festivo":""}${vale?`, servizi per ${eur(vale)} lordi`:""}</small></h2><button class="act" data-x="chiudi">Fatto</button></div>
- <div class="tt">${[...T.turni,["o","Altro orario"],["f","Assente"]].map(([k,n,a,b])=>`<button data-t="${k}" class="${"rf".includes(k)?"":"t-"+k}" aria-pressed="${t===k}">${n}<small>${a!==undefined?`${a}-${b}`:k==="f"?"ferie, malattia":k==="o"&&t==="o"?`${x.a}-${x.b%24||24}`:""}</small></button>`).join("")}</div>`;
+ <div class="tt">${[...T.turni,["o","Altro orario"],["f","Ferie","","","f"],["f","Recupero","","","r"],["f","Altra assenza","","",""]].map(([k,n,a,b,z])=>{const cat=(g.as||"")[0]?.replace("l","r")||"";return`<button data-t="${k}" ${z!==undefined?`data-a="${z}"`:""} class="${z?"fer":"rf".includes(k)?"":"t-"+k}" aria-pressed="${t===k&&(z===undefined||z===cat)}">${n}<small>${z!==undefined?{f:"",r:"riposi, 937","":"malattia, permessi"}[z]:a!==undefined?`${a}-${b}`:k==="o"&&t==="o"?`${x.a}-${x.b%24||24}`:""}</small></button>`}).join("")}</div>`;
  const i=T.turni.findIndex(q=>q[0]===t),parte=S.c.q.some(q=>q.d===G&&q.i===i);
  if(i>=0)c+=parte?'<p class="s">La quinta parte da questo giorno.</p>':'<p><button class="act lar" data-x="quinta">Fai partire la quinta da qui</button></p>';
  if(t==="o")c+=`<div class="k or"><label class="f"><span>Inizio</span><select data-o="da">${[...Array(24)].map((_,n)=>`<option value="${n}" ${n===x.a?"selected":""}>${h(n)}:00</option>`).join("")}</select></label><label class="f"><span>Fine</span><select data-o="a">${[...Array(24)].map((_,n)=>`<option value="${n+1}" ${(n+1)%24===x.b%24?"selected":""}>${h(n+1)}:00</option>`).join("")}</select></label></div>`;
@@ -356,15 +377,25 @@ function foglio(){
   +`<label class="r"><span>Ordine pubblico<small>Turno di almeno 4 ore. Toglie servizio esterno e controllo del territorio</small></span><select data-o="op">${[["","No"],["ops","In sede"],["opr","Fuori, senza pernotto"],["opf","Fuori sede"]].map(([k,n])=>`<option value="${k}" ${k===(g.op||"")?"selected":""}>${n}</option>`).join("")}</select></label>`+(g.op?riga("Generi di conforto<small>Aggiunti da soli, fuori dal cedolino</small>",eur(S.imp.gen??T.gen)):""))
   +k("Notte, festivi e pasti",passo("not","Ore di presenza notturna","tra le 22 e le 6, calcolate dal turno",v.not)+(v.fes||v.sup?riga(`${v.sup?"Festività particolare":"Presenza festiva"}<small>Aggiunta da sola</small>`,im(v.sup?"sup":"fes")):"")
   +`<label class="r"><span>Buoni pasto<small>${eur(S.imp.bp??T.bp)} l'uno, fuori dal cedolino. Il doppio spetta con almeno 9 ore di servizio, pause escluse, che coprono 14-15 e 20-21</small></span><select data-o="bp">${["Nessuno","1","2"].map((n,i)=>`<option value="${i}" ${i===x.bp?"selected":""}>${n}</option>`).join("")}</select></label>`)}
+const as=inFerie(S.c,G);if(as){const F=saldo(S.c,as),rec=as[0]!=="f",vv=[...new Set([as,...(rec?["rr","rf","l9"]:[...Object.keys(S.c.sal||{}).filter(x=>x[0]==="f"),"f"+(+oggi.slice(0,4)-1),"f"+oggi.slice(0,4)])])].sort(ordine),da=S.c.sal?.[as]?.d;
+  c+=k(rec?"Recupero":"Ferie",`<label class="r"><span>Scala da${rec?"":"<small>Parto dall'anno più vecchio che ha ancora giorni</small>"}</span><select data-o="as">${vv.map(y=>`<option value="${y}" ${y===as?"selected":""}>${nomeVoce(y)}</option>`).join("")}</select></label><label class="r"><span>Ultimo giorno<small>Per segnarne più di uno insieme. I riposi della quinta restano riposi</small></span><input type="date" data-o="fino" min="${G}" max="${piu(G,60)}" value="${fineFerie()}"></label>`
+  +riga(`${nomeVoce(as)}: ti restano<small>${eraRiposo(S.c,G)?"Questo giorno era il tuo riposo: non si scala":F.restano===null?"Scrivi quanti ne hai nella scheda Turni, sotto il calendario":da>G?`Questo giorno è prima del ${new Date(da).toLocaleDateString("it-IT",{day:"numeric",month:"long",timeZone:"UTC"})}, quando hai scritto i giorni: non si scala`:F.restano<0?"Ne hai segnati più di quelli che hai":"Questo giorno è già scalato"}</small>`,F.restano===null?"–":it(F.restano),"tot"))}
  if(t==="r")c+=k("Ore fatte a riposo",'<p class="s">Se ti richiamano per un turno intero, scegli il turno fatto. Per sole ore di straordinario, scrivile qui. Il programmato non è previsto nei giorni di riposo.</p>'+passo("sf","Straordinario feriale","ore",g.sf)+passo("sn","Straordinario notturno o festivo","ore",g.sn)+passo("sx","Straordinario notturno festivo","ore",g.sx));
  if(t&&t!=="f")c+=k("Riposi, cambi e reperibilità",(x.lavora?spunta("com","Richiamato nel giorno di riposo",im("com")+". Accendi se dovevi riposare e ti hanno fatto lavorare",v.com)+spunta("cam","Cambio turno",im("cam")+", con il FESI",v.cam):"")+spunta("rep","Reperibilità",im("rep")+", con il FESI",g.rep));
  if(S.c.gg[G])c+='<p><button class="act lk" data-x="pulisci">Annulla le modifiche di questo giorno</button></p>';
  if(S.c.q.length&&t)c+='<p><button class="act lk" data-x="ferma">Ferma la quinta da questo giorno</button></p>';
  $("dg").innerHTML=c;$("dg").scrollTop=y}
+// ultimo giorno attaccato a quello aperto e dello stesso tipo, saltando i riposi
+const tipo=d=>{const k=inFerie(S.c,d);return k&&(k[0]==="f"?"f":k)};
+function fineFerie(){let u=G;const k=tipo(G);for(let x=piu(G,1),n=0;n<60;x=piu(x,1),n++){if(tipo(x)===k)u=x;else if(turno(S.c,x)!=="r")break}return u}
+function ferieFino(f){if(!(f>=G))return;const max=piu(G,60),u=fineFerie(),k=tipo(G);if(f>max)f=max;
+ for(let x=piu(G,1);x<=(u>f?u:f);x=piu(x,1)){const g=S.c.gg[x];
+  if(x>f){if(tipo(x)===k){delete g.t;delete g.as}}
+  else if(!"rf".includes(turno(S.c,x)||"-")){const as=k==="f"?scegliVoce(S.c,x):k,y=S.c.gg[x]??={};y.t="f";y.as=as}}}
 const gm=()=>S.c.gg[G]??={},agg=()=>{disegna();foglio()};
 $("cal").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;G=b.dataset.g;foglio();$("dg").showModal();$("dg").scrollTop=0};
 $("dg").onclick=e=>{if(e.target===$("dg"))return $("dg").close();const b=e.target.closest("button");if(!b)return;const{t,s,x}=b.dataset;
- if(t)gm().t=t;
+ if(t){gm().t=t;delete gm().as;if(b.dataset.a)gm().as=scegliVoce(S.c,G,b.dataset.a==="r")}
  else if(s){const v=giorno(S.c,G).v;gm()[s]=Math.max(0,((s==="not"?v.not:gm()[s])||0)+ +b.dataset.d/2)}
  else if(x==="chiudi")return $("dg").close();
  else if(x==="pulisci")delete S.c.gg[G];
@@ -372,8 +403,11 @@ $("dg").onclick=e=>{if(e.target===$("dg"))return $("dg").close();const b=e.targe
   // la nuova quinta decide i giorni seguenti; ferie e assenze restano
   for(const k in S.c.gg)if(k>=G&&S.c.gg[k].t!=="f")delete S.c.gg[k].t}
  agg()};
-$("dg").onchange=e=>{const{s,c,o}=e.target.dataset;if(s)gm()[s]=num(e.target.value);else if(c)gm()[c]=e.target.checked;else if(o)gm()[o]=o==="op"?e.target.value:o==="pgp"?e.target.value==="1":+e.target.value;agg()};
+$("dg").onchange=e=>{const{s,c,o}=e.target.dataset;if(s)gm()[s]=num(e.target.value);else if(c)gm()[c]=e.target.checked;else if(o==="fino")ferieFino(e.target.value);else if(o)gm()[o]=o==="op"||o==="as"?e.target.value:o==="pgp"?e.target.value==="1":+e.target.value;agg()};
 for(const[i,n]of[["prima",-1],["poi",1]])$(i).onclick=()=>{S.mese=spostaMese(S.mese,n);disegna()};
+// il numero scritto è quello di oggi: si contano i giorni segnati da oggi in poi
+$("fe-mod").oninput=e=>{const k=e.target.dataset.f,v=e.target.value;S.c.sal??={};if(/\d/.test(v))S.c.sal[k]={n:Math.min(999,num(v)),d:oggi};else delete S.c.sal[k];turni();salva()};
+$("fe-anno").onchange=e=>{const k=e.target.value;if(!k)return;(S.c.sal??={})[k]={n:0,d:oggi};turni();salva();$("fe-"+k).value="";$("fe-"+k).focus()};
 $("vaioggi").onclick=()=>{S.mese=spostaMese(ora,T.ritardo);disegna()};
 for(const b of document.querySelectorAll("[data-u]"))b.onchange=()=>{S.c.u[b.dataset.u]=b.checked;disegna()};
 function qualifiche(){const n=S.p.serv,ok=i=>{const[a,b]=T.carr[i];return n>=a&&(b===undefined||n<b)},op=f=>T.q.map((x,i)=>f(i)?`<option value="${i}">${x[0]}</option>`:"").join("");
