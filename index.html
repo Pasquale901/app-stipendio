@@ -67,7 +67,8 @@ dialog{width:100%;max-width:680px;max-height:88dvh;margin:auto auto 0;border:0;b
 <label class="r"><span>Aggiungi la tredicesima<small>Di solito a dicembre</small></span><input type="checkbox" id="tred"></label>
 <p><button class="act lk" id="zero">Cancella le modifiche a mano</button></p></section>
 <section id="p-voci" hidden><h2>Dal lordo al netto</h2><div id="voci"></div><p class="s">Stima non ufficiale: fa fede solo il cedolino NoiPA. Sono escluse le voci non elencate, gli arretrati e i conguagli di fine anno e di febbraio. Importi controllati il 28 dicembre 2026.</p><p><button class="act" id="copia">Copia il riepilogo</button></p></section>
-<section id="p-prof" hidden><h2>Il tuo profilo</h2>
+<section id="p-prof" hidden><div id="uscita" class="r" hidden><span>Sei entrato con il tuo codice<small>I dati sono legati al codice: rientrando li ritrovi</small></span><button class="act lk" id="esci">Esci</button></div>
+<h2>Il tuo profilo</h2>
 <label class="f"><span>Contratto</span><select id="contr"><option value="0">Nuovo, importi 2027</option><option value="1">Vecchio, finché NoiPA non aggiorna</option></select></label>
 <label class="f"><span>Anni di servizio compiuti, corso compreso</span><input id="serv" inputmode="numeric"></label>
 <label class="f"><span>Qualifica</span><select id="q"></select></label><p class="s" id="avanz"></p>
@@ -83,7 +84,6 @@ dialog{width:100%;max-width:680px;max-height:88dvh;margin:auto auto 0;border:0;b
 <p><button class="act" id="esporta">Copia i miei dati</button></p>
 <details id="rip2"><summary>Ripristina da una copia</summary><label class="f"><span>Incolla qui la copia: sostituisce i dati presenti</span><textarea id="testo" rows="4" autocomplete="off" spellcheck="false"></textarea></label><button class="act" id="importa">Ripristina</button></details>
 <p class="s" id="esito" role="status"></p>
-<p id="uscita" hidden><button class="act lk" id="esci">Esci da questo telefono</button></p>
 <p class="s">App indipendente, non collegata alla Polizia di Stato né al Ministero dell'Interno.</p></section>
 </main>
 <dialog id="dg" aria-labelledby="dt"></dialog>
@@ -214,7 +214,8 @@ async function sincronizza(){
  try{
   const{chi,voce}=await arch.leggi();
   // sul telefono ci sono i dati di un'altra persona: si mettono da parte, non si mescolano
-  if(S.chi&&S.chi!==chi){try{localStorage.setItem(K+"."+S.chi,JSON.stringify(S))}catch{}carica({});S.agg=0;delete S.leg;ultima=undefined}
+  if(S.chi&&S.chi!==chi){try{localStorage.setItem(K+"."+S.chi,JSON.stringify(S))}catch{}let suoi={};try{suoi=JSON.parse(localStorage.getItem(K+"."+chi))||{}}catch{}
+   carica(suoi);S.agg=suoi.agg||0;S.leg=suoi.leg;ultima=undefined;disegna()}
   S.chi=chi;
   const mio=(S.agg||0)!==(S.leg||0),suo=voce&&voce.agg!==S.leg;
   if(suo){
@@ -337,5 +338,5 @@ if(!window.claude&&location.protocol==="https:"){
  // chiede al telefono di non cancellare i dati da solo quando manca spazio o l'app resta ferma
  navigator.storage?.persist?.().catch(()=>{});
  // l'uscita toglie anche la copia dell'app per l'uso senza internet; profilo e turni restano sul telefono
- $("uscita").hidden=false;$("esci").onclick=async e=>{try{const r=await fetch("/accesso/esci",{method:"POST"});if(!r.ok)throw 0;for(const k of await caches.keys())await caches.delete(k);location.replace("/")}catch{e.target.textContent="Uscita non riuscita, riprova"}}}
+ $("uscita").hidden=false;$("esci").onclick=async e=>{try{await sincronizza();const r=await fetch("/accesso/esci",{method:"POST"});if(!r.ok)throw 0;for(const k of await caches.keys())await caches.delete(k);location.replace("/")}catch{e.target.textContent="Uscita non riuscita, riprova"}}}
 }</script></body></html>
