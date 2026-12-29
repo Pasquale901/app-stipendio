@@ -19,6 +19,7 @@ h1{font-size:17px;margin:0;font-weight:650}
 header input{background:#ffffff1f;color:#fff;border:0;color-scheme:dark}
 #net{font-size:clamp(46px,15vw,68px);line-height:1.05;font-weight:750;font-variant-numeric:tabular-nums;margin:18px 0 2px}
 #sub{margin:0;color:#d3def5}
+#salv{margin:8px 0 0;color:#fff;font-weight:600}
 nav{display:flex;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
 nav .w{display:flex;width:100%}
 nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--soft);font-family:inherit;font-weight:600;font-size:15px;min-height:50px}
@@ -51,7 +52,7 @@ dialog{width:100%;max-width:680px;max-height:88dvh;margin:auto auto 0;border:0;b
 [hidden]{display:none!important}
 </style></head><body>
 <header><div class="w"><div class="top"><h1>Netto in divisa</h1><input id="mese" type="month" aria-label="Mese"></div>
-<div id="net" aria-live="polite">0 €</div><p id="sub"></p></div></header>
+<div id="net" aria-live="polite">0 €</div><p id="sub"></p><p id="salv" role="status" hidden></p></div></header>
 <nav><div class="w" role="tablist"><button role="tab" id="t-turni">Turni</button><button role="tab" id="t-mese">Servizi</button><button role="tab" id="t-voci">Calcolo</button><button role="tab" id="t-prof">Profilo</button></div></nav>
 <main class="w">
 <section id="p-turni" hidden><div class="mm"><button class="ic" id="prima" aria-label="Mese precedente">‹</button><h2 id="cm"></h2><button class="ic" id="poi" aria-label="Mese successivo">›</button></div>
@@ -175,7 +176,10 @@ const daTurni=()=>{const v=sommaMese(S.c,MC()).v;for(const x of T.ind)if(x[4])de
 const E=()=>({...daTurni(),...M()});
 const nomeMese=m=>new Date(m+"-15").toLocaleDateString("it-IT",{month:"long",year:"numeric"}),oggi=`${ora}-${String(d.getDate()).padStart(2,"0")}`;
 const it=x=>x.toLocaleString("it-IT",{maximumFractionDigits:2});
-const salva=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
+// se il telefono non salva, l'app lo dice invece di perdere i dati in silenzio
+const avvisa=t=>{$("salv").textContent=t;$("salv").hidden=!t};
+const salva=()=>{let ok=true;try{localStorage.setItem(K,JSON.stringify(S))}catch{ok=false}
+ avvisa(!ok?"Attenzione: qui i dati non si salvano. Quando chiudi l'app li perdi.":window.claude?"Versione di prova dentro Claude: i dati restano solo qui e possono andare persi. Per l'uso di ogni giorno apri l'app dall'icona sulla schermata Home.":"")};
 const riga=(n,v,c="")=>`<div class="r ${c}"><span>${n}</span><span class="v">${v}</span></div>`;
 function conta(){ris=calcola(S.p,E(),S.imp);const r=ris;$("net").textContent=eur(r.netto);$("sub").textContent=`netto stimato di ${nomeMese(S.mese)}, con i servizi di ${nomeMese(MC())}. Lordo ${eur(r.lordo)}, contratto ${S.p.vecchio?"vecchio":"nuovo"}.`;
  const m=x=>"−"+eur(x);
@@ -264,6 +268,8 @@ const avvia=x=>{try{x=x?.p?x:JSON.parse(localStorage.getItem(K))}catch{}if(x?.p)
 const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(avvia):avvia();
 if(!window.claude&&location.protocol==="https:"){
  navigator.serviceWorker?.register("sw.js").catch(()=>{});
+ // chiede al telefono di non cancellare i dati da solo quando manca spazio o l'app resta ferma
+ navigator.storage?.persist?.().catch(()=>{});
  // l'uscita toglie anche la copia dell'app per l'uso senza internet; profilo e turni restano sul telefono
  $("uscita").hidden=false;$("esci").onclick=async e=>{try{const r=await fetch("/accesso/esci",{method:"POST"});if(!r.ok)throw 0;for(const k of await caches.keys())await caches.delete(k);location.replace("/")}catch{e.target.textContent="Uscita non riuscita, riprova"}}}
 }</script></body></html>
