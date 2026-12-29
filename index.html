@@ -156,7 +156,7 @@ speciali:["2027-01"],
 // turni della quinta nell'ordine in cui si ripetono: chiave, nome, inizio, fine
 turni:[["s","Sera",19,24],["p","Pomeriggio",13,19],["m","Mattina",7,13],["n","Notte",0,7],["r","Riposo"]],
 pens:.088,cred:.0035,tfs:.02,magg:.15,scag:[[28000,.23],[50000,.33],[Infinity,.43]]};
-const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
+const r2=x=>Math.round(+(x*100).toFixed(6))/100;
 const aliq=x=>T.scag.find(([l])=>x<=l)[1];
 const irpef=x=>{let t=0,p=0;for(const[l,a]of T.scag){t+=Math.max(0,Math.min(x,l)-p)*a;p=l}return t};
 const detLav=R=>(R<=15000?1955:R<=28000?1910+1190*(28000-R)/13000:R<=50000?1910*(50000-R)/22000:0)+(R>25000&&R<=35000?65:0);
@@ -232,6 +232,8 @@ const ORE=()=>riga2({...S.p,vecchio:P().oreVecchie});
 const RIGHE=()=>[["sf","Straordinario feriale","ore",ORE()[4]],["sn","Straordinario notturno o festivo","ore",ORE()[5]],["sx","Straordinario notturno festivo","ore",ORE()[6]],...T.ind.map(([k,n,u,v,f])=>[k,n,u,S.imp[k]??v,f])];
 // gruppi della scheda Servizi e del riepilogo dei turni; con * il gruppo è richiudibile
 const GRUPPI=[["Straordinario",["sf","sn","sx"],"Il programmato si paga come quello normale: metti qui il totale delle ore."],["Notti e festivi",["not","fes","sup"]],["Servizi esterni e territorio",["est","cts","ctn"]],["Ordine pubblico",["ops","opr","opf"]],["Riposi",["com"]],["*Una volta l'anno (FESI)",["pro","rep","cam"],"Nel 2026 a luglio. Usale solo nel mese in cui arrivano."]];
+// i pulsanti delle ore vanno di mezz'ora in mezz'ora, gli altri di uno in uno
+const PASSO=k=>["sf","sn","sx","not"].includes(k)?.5:1;
 const M=()=>S.mesi[S.mese]??={},MC=()=>spostaMese(S.mese,-T.ritardo);
 // dai turni arrivano solo le voci pagate ogni mese; quelle del FESI si pagano una volta l'anno
 const daTurni=()=>{const v=sommaMese(S.c,MC()).v;for(const x of T.ind)if(x[4])delete v[x[0]];return v};
@@ -318,7 +320,7 @@ function turni(){
  $("cal").innerHTML=h;
  const R=RIGHE(),voce=([k,nn,u,v])=>riga(`${nn}<small>${it(x.v[k])} × ${eur(v)}</small>`,eur(r2(x.v[k]*v))),men=R.filter(q=>x.v[q[0]]&&!q[4]),fe=R.filter(q=>x.v[q[0]]&&q[4]),tot=a=>r2(a.reduce((s,q)=>s+r2(x.v[q[0]]*q[3]),0)),vb=S.imp.bp??T.bp,vg=S.imp.gen??T.gen;
  const vp=R.slice(0,3).filter(q=>x.pg[q[0]]),op=r2(vp.reduce((a,q)=>a+x.pg[q[0]],0)),ore=men.filter(q=>q[0][0]==="s"&&q[0]!=="sup"),ind=men.filter(q=>!ore.includes(q));
- $("somma").innerHTML=x.pieni?`<div class="k">${riga(`Lordo dei servizi<small>${x.turni} turni, ${E().speciale?"pagati a parte con l'emissione speciale":`nel cedolino di ${nomeMese(S.mese)}`}</small>`,eur(tot(men)),"tot")}</div>`
+ $("somma").innerHTML=x.pieni?`<div class="k">${riga(`Lordo dei servizi<small>${x.turni} ${x.turni===1?"turno":"turni"}, ${E().speciale?"pagati a parte con l'emissione speciale":`nel cedolino di ${nomeMese(S.mese)}`}</small>`,eur(tot(men)),"tot")}</div>`
   +(ore.length||x.rc?`<div class="k"><h2>Straordinario</h2>${ore.map(voce).join("")}${op?riga(`Di cui programmato<small>${it(op)} ore, già comprese sopra</small>`,eur(r2(vp.reduce((a,q)=>a+x.pg[q[0]]*q[3],0)))):""}${x.rc?riga("Programmato a riposo compensativo<small>Ore da recuperare, non pagate</small>",it(x.rc)+" ore"):""}</div>`:"")
   +(ind.length?`<div class="k"><h2>Indennità</h2>${ind.map(voce).join("")}</div>`:"")
   +`<div class="k"><h2>Fuori dal cedolino</h2>${riga(`Buoni pasto<small>${x.bp} × ${eur(vb)}</small>`,eur(r2(x.bp*vb)))}${x.gen?riga(`Generi di conforto<small>${x.gen} × ${eur(vg)}, per l'ordine pubblico</small>`,eur(r2(x.gen*vg))):""}${fe.length?riga(`Quota FESI<small>${fe.map(q=>q[1].toLowerCase()).join(", ")}: pagata una volta l'anno, non è nel netto</small>`,eur(tot(fe))):""}</div>`:'<div class="k"><p class="s" style="margin:12px 0">Nessun turno segnato in questo mese.</p></div>';
@@ -339,7 +341,7 @@ function foglio(){
   // accordo quadro 2009, art. 16: al massimo 3 ore per turno e due volte a settimana
   const lun=piu(G,-((new Date(G).getUTCDay()+6)%7)),volte=[...Array(7)].filter((_,n)=>{const y=giorno(S.c,piu(lun,n));return y.lavora&&y.g.pg}).length,av=[g.pg>3?"più di 3 ore in un turno":"",g.pg&&volte>2?`${volte} volte in questa settimana, di norma sono al massimo 2`:""].filter(Boolean).join("; ");
   c+=k("Straordinario programmato",passo("pg","Ore programmate","al massimo 3 per turno",g.pg)+(g.pg?`<label class="r"><span>Quando</span><select data-o="pgp"><option value="0">Dopo il turno</option><option value="1" ${g.pgp?"selected":""}>Prima del turno</option></select></label>`+spunta("rc","A riposo compensativo","Le recuperi con un riposo e non te le pagano",g.rc):"")+(av?`<p class="avv">Controlla: ${av}.</p>`:""))
-  +k("Altro straordinario",passo("pr","Straordinario prima del turno","ore",g.pr)+passo("dp","Straordinario dopo il turno","ore",g.dp))+(tipi?`<p class="s tit">Ore di straordinario pagate in tutto: ${tipi}.</p>`:"")
+  +k("Altro straordinario",passo("pr","Straordinario prima del turno","di mezz'ora in mezz'ora",g.pr)+passo("dp","Straordinario dopo il turno","di mezz'ora in mezz'ora",g.dp))+(tipi?`<p class="s tit">Ore di straordinario pagate in tutto: ${tipi}.</p>`:"")
   +k("Servizio svolto",spunta("cdg","Corpo di guardia (CDG)","Toglie servizio esterno e controllo del territorio",g.cdg)+(g.cdg||g.op?"":spunta("est","Servizio esterno",im("est"),v.est))+(x.ct&&!g.cdg&&!g.op?spunta("ct","Controllo del territorio",im(x.ct),v[x.ct]):"")
   +`<label class="r"><span>Ordine pubblico<small>Turno di almeno 4 ore. Toglie servizio esterno e controllo del territorio</small></span><select data-o="op">${[["","No"],["ops","In sede"],["opr","Fuori, senza pernotto"],["opf","Fuori sede"]].map(([k,n])=>`<option value="${k}" ${k===(g.op||"")?"selected":""}>${n}</option>`).join("")}</select></label>`+(g.op?riga("Generi di conforto<small>Aggiunti da soli, fuori dal cedolino</small>",eur(S.imp.gen??T.gen)):""))
   +k("Notte, festivi e pasti",passo("not","Ore di presenza notturna","tra le 22 e le 6, calcolate dal turno",v.not)+(v.fes||v.sup?riga(`${v.sup?"Festività particolare":"Presenza festiva"}<small>Aggiunta da sola</small>`,im(v.sup?"sup":"fes")):"")
@@ -353,7 +355,7 @@ const gm=()=>S.c.gg[G]??={},agg=()=>{disegna();foglio()};
 $("cal").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;G=b.dataset.g;foglio();$("dg").showModal();$("dg").scrollTop=0};
 $("dg").onclick=e=>{if(e.target===$("dg"))return $("dg").close();const b=e.target.closest("button");if(!b)return;const{t,s,x}=b.dataset;
  if(t)gm().t=t;
- else if(s){const v=giorno(S.c,G).v;gm()[s]=Math.max(0,((s==="not"?v.not:gm()[s])||0)+ +b.dataset.d)}
+ else if(s){const v=giorno(S.c,G).v;gm()[s]=Math.max(0,((s==="not"?v.not:gm()[s])||0)+ +b.dataset.d/2)}
  else if(x==="chiudi")return $("dg").close();
  else if(x==="pulisci")delete S.c.gg[G];
  else{const i=x==="quinta"?T.turni.findIndex(q=>q[0]===turno(S.c,G)):-1;S.c.q=[...S.c.q.filter(q=>q.d<G),{d:G,i}];
@@ -371,7 +373,7 @@ function qualifiche(){const n=S.p.serv,ok=i=>{const[a,b]=T.carr[i];return n>=a&&
  else if(succ){const d=calcola({...S.p,q:succ,media:0},{}).netto-calcola({...S.p,media:0},{}).netto;t=`Passaggio successivo: ${T.q[succ][0]}, di norma a ${T.carr[succ][0]} anni di servizio${succ===5?", salvo motivi ostativi":" e dopo lo scrutinio"}. Senza servizi extra sono circa ${Math.round(d)} € netti in più al mese.`}
  $("avanz").textContent=t}
 for(const t of["turni","mese","voci","prof"])$("t-"+t).onclick=()=>{scrollTo(0,0);if(t==="turni"&&!S.c.q.length&&!Object.keys(S.c.gg).length)S.mese=spostaMese(ora,T.ritardo);S.tab=t;nota("");disegna()};
-$("acc").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;M()[k]=Math.max(0,(E()[k]||0)+ +b.dataset.d);const c=$("a-"+k);c.value=String(M()[k]).replace(".",",");c.className=M()[k]?"":"zero";conta()};
+$("acc").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;M()[k]=Math.max(0,(E()[k]||0)+b.dataset.d*PASSO(k));const c=$("a-"+k);c.value=String(M()[k]).replace(".",",");c.className=M()[k]?"":"zero";conta()};
 $("acc").oninput=e=>{M()[e.target.dataset.k]=num(e.target.value);conta()};
 for(const k of["vero","parte","add","trat"])$("c-"+k).oninput=e=>{if(e.target.value.trim())M()[k]=num(e.target.value);else delete M()[k];conta()};
 $("spec").onchange=e=>{M().speciale=e.target.checked;conta()};
