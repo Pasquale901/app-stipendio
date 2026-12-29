@@ -162,7 +162,7 @@ const festivo=d=>new Date(d).getUTCDay()===0||particolare(d)||["01-06","04-25","
 // turno previsto: scelta del giorno, altrimenti l'ultima quinta partita prima di quel giorno
 function turno(c,d){const g=c.gg[d];if(g?.t)return g.t;const q=c.q.filter(x=>x.d<=d).pop();return q&&q.i>=0?T.turni[(q.i+Math.round((Date.parse(d)-Date.parse(q.d))/864e5))%5][0]:""}
 function giorno(c,d){
- const g=c.gg[d]||{},t=turno(c,d),v={},o={t,g,v,bp:false,ct:"",lavora:false};
+ const g=c.gg[d]||{},t=turno(c,d),v={},o={t,g,v,bp:0,ct:"",lavora:false};
  if(!t)return o;
  if(g.rep)v.rep=1;
  if(t==="r"||t==="f"){if(t==="r")for(const k of["sf","sn","sx"])if(g[k])v[k]=g[k];return o}
@@ -182,9 +182,10 @@ function giorno(c,d){
  if(o.ct&&!g.cdg&&(g.ct??c.u.ct))v[o.ct]=1;
  if(g.op)v[g.op]=1;for(const k of["com","cam"])if(g[k])v[k]=1;v.pro=1;
  // buono pasto: in servizio per almeno un'ora oltre le 14 o le 19 (circolare 13 giugno 2001)
- const x=a-pr,y=b+dp;o.bp=!!(g.bp??(c.u.bp&&((x<=14&&y>=15)||(x<=19&&y>=20))));
+ // doppio: 9 ore continuative senza contare le due pause pasto da mezz'ora, coprendo sia 14-15 sia 20-21 (circolare 12694 del 29 luglio 2019)
+ const x=a-pr,y=b+dp,spetta=x<=14&&y>=21&&y-x>=10?2:(x<=14&&y>=15)||(x<=19&&y>=20)?1:0;o.bp=+(g.bp??(c.u.bp?spetta:0));
  return o}
-function sommaMese(c,m){const v={};let bp=0,turni=0,pieni=0;for(let i=1;i<=giorniMese(m);i++){const x=giorno(c,m+"-"+String(i).padStart(2,"0"));if(x.t)pieni++;if(x.lavora)turni++;if(x.bp)bp++;for(const k in x.v)v[k]=(v[k]||0)+x.v[k]}return{v,bp,turni,pieni}}
+function sommaMese(c,m){const v={};let bp=0,turni=0,pieni=0;for(let i=1;i<=giorniMese(m);i++){const x=giorno(c,m+"-"+String(i).padStart(2,"0"));if(x.t)pieni++;if(x.lavora)turni++;bp+=x.bp;for(const k in x.v)v[k]=(v[k]||0)+x.v[k]}return{v,bp,turni,pieni}}
 </script>
 <script>{
 const $=i=>document.getElementById(i),eur=x=>x.toLocaleString("it-IT",{style:"currency",currency:"EUR",useGrouping:"always"}),K="nettoindivisa.v1";
@@ -212,7 +213,7 @@ function pulito(x){
  const giornoOk=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&!isNaN(Date.parse(d));
  for(const d of chiavi(c.gg))if(giornoOk(d)){const v=o(c.gg[d]),w={};if("spmnrof".includes(v.t||"-"))w.t=v.t;
   for(const k of["pr","dp","not","sf","sn","sx"])if(n(v[k]))w[k]=v[k];for(const k of["da","a"])if(n(v[k])&&v[k]<=24)w[k]=Math.floor(v[k]);
-  if(["ops","opr","opf"].includes(v.op))w.op=v.op;for(const k of["cdg","est","ct","bp","rep","com","cam"])if(typeof v[k]==="boolean")w[k]=v[k];
+  if(["ops","opr","opf"].includes(v.op))w.op=v.op;for(const k of["cdg","est","ct","rep","com","cam"])if(typeof v[k]==="boolean")w[k]=v[k];if([0,1,2].includes(+v.bp)&&["boolean","number"].includes(typeof v.bp))w.bp=+v.bp;
   if(Object.keys(w).length)gg[d]=w}
  for(const k of["est","ct","bp"])if(typeof o(c.u)[k]==="boolean")u[k]=c.u[k];
  return{p:q,imp,mesi,c:{q:(Array.isArray(c.q)?c.q:[]).filter(y=>giornoOk(y?.d)&&Number.isInteger(y.i)&&y.i>=-1&&y.i<5).map(y=>({d:y.d,i:y.i})).sort((a,b)=>a.d<b.d?-1:1),gg,u}}}
@@ -290,7 +291,7 @@ function foglio(){
  if(i>=0)c+=parte?'<p class="s">La quinta parte da questo giorno.</p>':'<p><button class="act" data-x="quinta">Fai partire la quinta da qui</button></p>';
  if(t==="o")c+=`<div class="or"><label class="f"><span>Inizio</span><select data-o="da">${[...Array(24)].map((_,n)=>`<option value="${n}" ${n===x.a?"selected":""}>${h(n)}:00</option>`).join("")}</select></label><label class="f"><span>Fine</span><select data-o="a">${[...Array(24)].map((_,n)=>`<option value="${n+1}" ${(n+1)%24===x.b%24?"selected":""}>${h(n+1)}:00</option>`).join("")}</select></label></div>`;
  if(x.lavora)c+=passo("pr","Straordinario prima del turno","ore",g.pr)+passo("dp","Straordinario dopo il turno","ore",g.dp)+(tipi?`<p class="s">Ore pagate come: ${tipi}.</p>`:"")
-  +spunta("cdg","Corpo di guardia (CDG)","Toglie servizio esterno e controllo del territorio",g.cdg)+(g.cdg?"":spunta("est","Servizio esterno",im("est"),v.est))+(x.ct&&!g.cdg?spunta("ct","Controllo del territorio",im(x.ct),v[x.ct]):"")+spunta("bp","Buono pasto",eur(S.imp.bp??T.bp)+", fuori dal cedolino",x.bp)
+  +spunta("cdg","Corpo di guardia (CDG)","Toglie servizio esterno e controllo del territorio",g.cdg)+(g.cdg?"":spunta("est","Servizio esterno",im("est"),v.est))+(x.ct&&!g.cdg?spunta("ct","Controllo del territorio",im(x.ct),v[x.ct]):"")+`<label class="r"><span>Buoni pasto<small>${eur(S.imp.bp??T.bp)} l'uno, fuori dal cedolino. Il doppio spetta con almeno 9 ore di servizio, pause escluse, che coprono 14-15 e 20-21</small></span><select data-o="bp">${["Nessuno","1","2"].map((n,i)=>`<option value="${i}" ${i===x.bp?"selected":""}>${n}</option>`).join("")}</select></label>`
   +`<label class="r"><span>Ordine pubblico<small>Turno di almeno 4 ore</small></span><select data-o="op">${[["","No"],["ops","In sede"],["opr","Fuori, senza pernotto"],["opf","Fuori sede"]].map(([k,n])=>`<option value="${k}" ${k===(g.op||"")?"selected":""}>${n}</option>`).join("")}</select></label>`
   +passo("not","Ore di presenza notturna","tra le 22 e le 6, calcolate dal turno",v.not)+(v.fes||v.sup?`<p class="s">Aggiunta da sola: ${v.sup?"festività particolare":"presenza festiva"}, ${im(v.sup?"sup":"fes")}.</p>`:"")
   +spunta("com","Era il mio giorno di riposo",im("com"),v.com)+spunta("cam","Cambio turno",im("cam")+", con il FESI",v.cam);
