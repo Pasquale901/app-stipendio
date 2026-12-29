@@ -15,7 +15,9 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
 .w{max-width:680px;margin:auto;padding-inline:14px}
-header{color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 0 34px;background:var(--band)}
+#zona{position:sticky;top:0;z-index:2;color:#fff;background:#17693c;padding:calc(8px + env(safe-area-inset-top,0px)) 0 8px;font:750 18px/1.2 var(--tit)}#zona.ch{background:#b0142f}#zona .w{display:flex;justify-content:space-between;gap:12px}#zona span span{font-weight:550}
+.g.zc::after{content:"";position:absolute;inset:auto 0 0;height:6px;background:#b0142f;border-top:1.5px solid #fff}.leg .zz{display:inline-block;width:20px;height:6px;background:#b0142f;margin-right:6px;vertical-align:middle}
+header{color:#fff;padding:12px 0 34px;background:var(--band)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 h1,h2,h3,#net,.gr,.g,nav button,.tt button{font-family:var(--tit)}
 h1{font-size:21px;margin:0;font-weight:800;line-height:1.1}
@@ -63,7 +65,7 @@ summary h2{margin:0}
 .mm{display:flex;align-items:center;justify-content:space-between;padding:8px 0}.mm h2{margin:0;padding:0!important;text-align:center}.mm h2::first-letter{text-transform:uppercase}
 .ic{width:44px;height:44px;border:0;border-radius:50%;background:var(--field);color:var(--ink);font-size:24px;line-height:1}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-inline:-6px}.cal b{font-size:13px;font-weight:600;color:var(--soft);text-align:center}
-.g{position:relative;min-height:66px;padding:5px 0 3px;border:0;border-radius:11px;background:var(--field);color:var(--ink);font-size:18px;font-weight:750;line-height:1.1;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.g{position:relative;min-height:66px;padding:5px 0 9px;border:0;border-radius:11px;background:var(--field);color:var(--ink);font-size:18px;font-weight:750;line-height:1.1;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .g u{text-decoration:none;min-width:24px;line-height:22px;border-radius:11px;padding:0 3px}
 .g i{font-style:normal;font-size:13px;font-weight:600}.g small{font-size:13px;font-weight:700;line-height:1.1;white-space:nowrap}
 .g.fe u{color:#fff;background:#b0142f}.g.su u{color:#fff;background:#b0142f}.su u::after,.leg .su::after{content:"★";font-size:13px;margin-left:1px}
@@ -81,12 +83,13 @@ dialog .top{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px 2p
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
+<div id="zona" role="status"><div class="w"><span id="zoggi"></span><span><span id="zpoi"></span></span></div></div>
 <header><div class="w"><div class="top"><h1>Netto in divisa</h1><input id="mese" type="month" aria-label="Mese del cedolino"></div>
 <div id="net" aria-live="polite">0 €</div><p id="sub"></p><p id="salv" role="status" hidden></p></div></header>
 <nav><div class="w" role="tablist"><button role="tab" id="t-turni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V7M15.5 3.5V7"/></svg>Turni</button><button role="tab" id="t-mese"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>Servizi</button><button role="tab" id="t-voci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2zM9 8.5h6M9 12.5h6"/></svg>Cedolino</button><button role="tab" id="t-prof"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.800-6 7.5-6s6.700 2 7.5 6"/></svg>Profilo</button></div></nav>
 <main class="w"><p id="nota" role="status" hidden></p>
 <section id="p-turni" hidden><div class="k"><div class="mm"><button class="ic" id="prima" aria-label="Mese precedente">‹</button><h2 id="cm"></h2><button class="ic" id="poi" aria-label="Mese successivo">›</button></div>
-<p class="s" id="guida"></p><div class="cal" id="cal"></div><div class="leg"><span><u>7</u>festivo</span><span><u class="su">1</u>super festivo</span><span><b>P</b> programmato</span></div><p style="margin:0"><button class="act lk" id="vaioggi">Vai a oggi</button></p></div>
+<p class="s" id="guida"></p><div class="cal" id="cal"></div><div class="leg"><span><u>7</u>festivo</span><span><u class="su">1</u>super festivo</span><span><b>P</b> programmato</span><span><i class="zz"></i>zona chiusa</span></div><p style="margin:0"><button class="act lk" id="vaioggi">Vai a oggi</button></p></div>
 <div id="somma"></div>
 <div class="k"><h2>Di solito, in ogni turno</h2><p class="s">Vale per tutti i turni. Nei singoli giorni puoi cambiarlo.</p>
 <label class="r"><span>Servizio esterno<small>Almeno 3 ore fuori dagli uffici</small></span><input type="checkbox" data-u="est"></label>
@@ -191,6 +194,8 @@ const pasqua=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b
 const particolare=d=>["12-25","12-26","01-01","05-01","06-02","08-15"].includes(d.slice(5))||[0,1].some(n=>piu(pasqua(+d.slice(0,4)),n)===d);
 // 4 ottobre: festivo dal 2026 (legge 151/2025)
 const festivo=d=>new Date(d).getUTCDay()===0||particolare(d)||["01-06","04-25","11-01","12-08"].includes(d.slice(5))||(d.slice(5)==="10-04"&&d>="2026");
+// zona: un giorno chiusa e due aperta, a ripetizione (regola data da Pasquale); inizio = un giorno di zona chiusa
+const ZONA={inizio:"2026-12-29",giri:3},zona=d=>((Math.round((Date.parse(d)-Date.parse(ZONA.inizio))/864e5)%ZONA.giri)+ZONA.giri)%ZONA.giri;
 // turno previsto: scelta del giorno, altrimenti l'ultima quinta partita prima di quel giorno
 function turno(c,d){const g=c.gg[d];if(g?.t)return g.t;const q=c.q.filter(x=>x.d<=d).pop();return q&&q.i>=0?T.turni[(q.i+Math.round((Date.parse(d)-Date.parse(q.d))/864e5))%5][0]:""}
 function giorno(c,d){
@@ -238,7 +243,12 @@ const M=()=>S.mesi[S.mese]??={},MC=()=>spostaMese(S.mese,-T.ritardo);
 // dai turni arrivano solo le voci pagate ogni mese; quelle del FESI si pagano una volta l'anno
 const daTurni=()=>{const v=sommaMese(S.c,MC()).v;for(const x of T.ind)if(x[4])delete v[x[0]];return v};
 const E=()=>({speciale:T.speciali.includes(S.mese),...daTurni(),...M()});
-const nomeMese=m=>new Date(m+"-15").toLocaleDateString("it-IT",{month:"long",year:"numeric"}),oggi=`${ora}-${String(d.getDate()).padStart(2,"0")}`;
+const nomeMese=m=>new Date(m+"-15").toLocaleDateString("it-IT",{month:"long",year:"numeric"}),giornoRoma=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Rome"});
+let oggi=giornoRoma();
+function mostraZona(){const z=zona(oggi),ch=piu(oggi,3-z);$("zona").className=z?"":"ch";$("zoggi").textContent=z?"Oggi zona aperta":"Oggi zona chiusa";$("zpoi").textContent=z===0?"riapre domani":z===2?"chiude domani":"chiude "+new Date(ch).toLocaleDateString("it-IT",{weekday:"long",timeZone:"UTC"})}
+// a mezzanotte, ora italiana, la fascia cambia anche con l'app aperta
+const nuovoGiorno=()=>{const g=giornoRoma();if(g!==oggi){oggi=g;mostraZona();turni()}};
+mostraZona();setInterval(nuovoGiorno,15000);
 const it=x=>x.toLocaleString("it-IT",{maximumFractionDigits:2});
 // DATI. pulito() tiene solo valori previsti e in ordine fisso: serve per i confronti e per ciò che arriva da fuori (archivio, copia incollata).
 const NUM=["sf","sn","sx",...T.ind.map(x=>x[0])];
@@ -287,7 +297,7 @@ async function sincronizza(){
  }catch(e){avvisa(locale?"Archivio online non raggiungibile: per ora i dati sono solo su questo dispositivo. Riprovo da solo.":"Attenzione: i dati non sono ancora salvati. Non chiudere l'app, riprovo da solo.",true);setTimeout(()=>programma(e?.riprova||30000))}
  finally{occupato=false}}
 addEventListener("online",()=>programma(0));
-document.addEventListener("visibilitychange",()=>{sincronizza()});
+document.addEventListener("visibilitychange",()=>{nuovoGiorno();sincronizza()});
 const riga=(n,v,c="")=>`<div class="r ${c}"><span>${n}</span><span class="v">${v}</span></div>`;
 function conta(){const pm=P();ris=calcola(pm,E(),S.imp);const r=ris;$("net").textContent=eur(r.netto);$("sub").innerHTML=`<b>Netto stimato di ${nomeMese(S.mese)}</b> ${E().speciale?`senza i servizi di ${nomeMese(MC())}${r.parte?`: ${eur(r.parte.netto)} netti arrivano a parte con l'emissione speciale`:", pagati a parte"}`:`con i servizi di ${nomeMese(MC())}`}. Lordo ${eur(r.lordo)}, contratto ${pm.vecchio?"vecchio":"nuovo"}.`;
  const m=x=>"−"+eur(x),contr=r2(r.pens+r.cred+r.magg+r.tfs),tasse=r2(r.netta+(pm.add||0)),altre=pm.trat||0,k=(t,h)=>`<div class="k"><h2>${t}</h2>${h}</div>`,pz=(c,n,x)=>`<span><u class="${c}"></u>${n}<b>${eur(x)}</b></span>`;
@@ -316,7 +326,7 @@ function turni(){
  $("guida").textContent=S.c.q.length?"Tocca un giorno per aggiungere straordinario e servizi.":"Tocca un giorno, scegli il turno che fai e poi «Fai partire la quinta da qui». Gli altri giorni si riempiono da soli.";
  for(let i=1;i<=n;i++){const d=m+"-"+String(i).padStart(2,"0"),g=giorno(S.c,d),t=g.t,nome=T.turni.find(q=>q[0]===t)?.[1]||NT[t]||"",st=["sf","sn","sx"].reduce((a,k)=>a+(g.v[k]||0),0);
   const pg=g.g.pg&&g.lavora?g.g.pg:0,alt=r2(st-(g.rc?0:pg));
-  h+=`<button class="g t-${t} ${particolare(d)?"su":festivo(d)?"fe":""} ${d===oggi?"oggi":""}" data-g="${d}" ${i===1?`style="grid-column:${(new Date(d).getUTCDay()+6)%7+1}"`:""} aria-label="${i} ${nomeMese(m)}, ${nome||"nessun turno"}${particolare(d)?", super festivo":festivo(d)?", festivo":""}${g.lavora&&g.g.cdg?", corpo di guardia":""}${g.gen?", ordine pubblico":""}${alt?`, ${it(alt)} ore di straordinario`:""}${pg?`, ${it(pg)} ore di straordinario programmato`:""}"><u>${i}</u><i>${{p:"Pom.",m:"Matt."}[t]||nome}</i>${g.lavora&&g.g.cdg?"<small>CDG</small>":""}${g.gen?"<small>OP</small>":""}${alt?`<small>+${it(alt)}</small>`:""}${pg?`<small>P ${it(pg)}</small>`:""}</button>`}
+  h+=`<button class="g t-${t} ${particolare(d)?"su":festivo(d)?"fe":""} ${d===oggi?"oggi":""} ${zona(d)?"":"zc"}" data-g="${d}" ${i===1?`style="grid-column:${(new Date(d).getUTCDay()+6)%7+1}"`:""} aria-label="${i} ${nomeMese(m)}, ${nome||"nessun turno"}${particolare(d)?", super festivo":festivo(d)?", festivo":""}${g.lavora&&g.g.cdg?", corpo di guardia":""}${g.gen?", ordine pubblico":""}${alt?`, ${it(alt)} ore di straordinario`:""}${pg?`, ${it(pg)} ore di straordinario programmato`:""}, zona ${zona(d)?"aperta":"chiusa"}"><u>${i}</u><i>${{p:"Pom.",m:"Matt."}[t]||nome}</i>${g.lavora&&g.g.cdg?"<small>CDG</small>":""}${g.gen?"<small>OP</small>":""}${alt?`<small>+${it(alt)}</small>`:""}${pg?`<small>P ${it(pg)}</small>`:""}</button>`}
  $("cal").innerHTML=h;
  const R=RIGHE(),voce=([k,nn,u,v])=>riga(`${nn}<small>${it(x.v[k])} × ${eur(v)}</small>`,eur(r2(x.v[k]*v))),men=R.filter(q=>x.v[q[0]]&&!q[4]),fe=R.filter(q=>x.v[q[0]]&&q[4]),tot=a=>r2(a.reduce((s,q)=>s+r2(x.v[q[0]]*q[3]),0)),vb=S.imp.bp??T.bp,vg=S.imp.gen??T.gen;
  const vp=R.slice(0,3).filter(q=>x.pg[q[0]]),op=r2(vp.reduce((a,q)=>a+x.pg[q[0]],0)),ore=men.filter(q=>q[0][0]==="s"&&q[0]!=="sup"),ind=men.filter(q=>!ore.includes(q));
@@ -332,7 +342,7 @@ function foglio(){
  const spunta=(k,n,s,on)=>`<label class="r"><span>${n}<small>${s}</small></span><input type="checkbox" data-c="${k}" ${on?"checked":""}></label>`;
  const tipi=[["sf","feriali"],["sn","notturne o festive"],["sx","notturne festive"]].filter(([k])=>v[k]).map(([k,n])=>`${it(v[k])} ${n}`).join(", "),im=k=>eur(S.imp[k]??T.ind.find(q=>q[0]===k)[3]);
  const rr=Object.fromEntries(RIGHE().map(q=>[q[0],q])),vale=r2(Object.keys(v).reduce((a,k)=>a+(rr[k]&&!rr[k][4]?r2(v[k]*rr[k][3]):0),0)),k=(n,h)=>`<div class="k"><h2>${n}</h2>${h}</div>`;
- let c=`<div class="top"><h2 id="dt">${data}<small>${particolare(G)?"Super festivo":festivo(G)?"Giorno festivo":""}${festivo(G)&&vale?", ":""}${vale?`${festivo(G)?"servizi":"Servizi"} per ${eur(vale)} lordi`:""}</small></h2><button class="act" data-x="chiudi">Fatto</button></div>
+ let c=`<div class="top"><h2 id="dt">${data}<small>Zona ${zona(G)?"aperta":"chiusa"}${particolare(G)?", super festivo":festivo(G)?", festivo":""}${vale?`, servizi per ${eur(vale)} lordi`:""}</small></h2><button class="act" data-x="chiudi">Fatto</button></div>
  <div class="tt">${[...T.turni,["o","Altro orario"],["f","Assente"]].map(([k,n,a,b])=>`<button data-t="${k}" class="${"rf".includes(k)?"":"t-"+k}" aria-pressed="${t===k}">${n}<small>${a!==undefined?`${a}-${b}`:k==="f"?"ferie, malattia":k==="o"&&t==="o"?`${x.a}-${x.b%24||24}`:""}</small></button>`).join("")}</div>`;
  const i=T.turni.findIndex(q=>q[0]===t),parte=S.c.q.some(q=>q.d===G&&q.i===i);
  if(i>=0)c+=parte?'<p class="s">La quinta parte da questo giorno.</p>':'<p><button class="act lar" data-x="quinta">Fai partire la quinta da qui</button></p>';
