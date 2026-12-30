@@ -110,7 +110,7 @@ dialog .top{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px 2p
 <label class="f" id="fparte" hidden><span>Totale netto del pagamento a parte (€)</span><input id="c-parte" inputmode="decimal"></label>
 <label class="f"><span>Addizionali di questo mese (€)</span><input id="c-add" inputmode="decimal"></label>
 <label class="f"><span>Altre trattenute di questo mese (€)</span><input id="c-trat" inputmode="decimal"></label></div>
-<p><button class="act lar" id="copia">Copia il riepilogo</button></p><p class="s">Stima non ufficiale: fa fede solo il cedolino NoiPA. Sono escluse le voci non elencate, gli arretrati e i conguagli di fine anno e di febbraio. Importi controllati il 29 dicembre 2026.</p></section>
+<p><button class="act lar" id="copia">Copia il riepilogo</button></p><p class="s">Stima non ufficiale: fa fede solo il cedolino NoiPA. Sono escluse le voci non elencate, gli arretrati e i conguagli di fine anno e di febbraio. Importi controllati il 30 dicembre 2026.</p></section>
 <section id="p-prof" hidden><div id="uscita" class="k" hidden><div class="r"><span>Sei entrato con il tuo codice<small>I dati sono legati al codice: rientrando li ritrovi</small></span><button class="act lk" id="esci">Esci</button></div></div>
 <div class="k"><h2>Carriera</h2>
 <label class="f"><span>Anni di servizio compiuti, corso compreso</span><input id="serv" inputmode="numeric"></label>
@@ -162,16 +162,19 @@ nuovoDal:"2027-01",
 speciali:["2027-01"],
 // turni della quinta nell'ordine in cui si ripetono: chiave, nome, inizio, fine
 turni:[["s","Sera",19,24],["p","Pomeriggio",13,19],["m","Mattina",7,13],["n","Notte",0,7],["r","Riposo"]],
-pens:.088,cred:.0035,tfs:.02,magg:.15,scag:[[28000,.23],[50000,.33],[Infinity,.43]]};
+pens:.088,cred:.0035,tfs:.02,magg:.15,scag:[[28000,.23],[50000,.33],[Infinity,.43]],
+// legge di bilancio 2027, approvata il 29 dicembre 2026: solo per il 2027 il secondo scaglione arriva a 55.000 euro. La detrazione da lavoro dipendente resta fino a 50.000
+scagAnno:{2027:[[28000,.23],[55000,.33],[Infinity,.43]]}};
 const r2=x=>Math.round(+(x*100).toFixed(6))/100;
-const aliq=x=>T.scag.find(([l])=>x<=l)[1];
-const irpef=x=>{let t=0,p=0;for(const[l,a]of T.scag){t+=Math.max(0,Math.min(x,l)-p)*a;p=l}return t};
+const scag=a=>T.scagAnno[a]||T.scag,aliq=(x,a)=>scag(a).find(([l])=>x<=l)[1];
+const irpef=(x,y)=>{let t=0,p=0;for(const[l,a]of scag(y)){t+=Math.max(0,Math.min(x,l)-p)*a;p=l}return t};
 const detLav=R=>(R<=15000?1955:R<=28000?1910+1190*(28000-R)/13000:R<=50000?1910*(50000-R)/22000:0)+(R>25000&&R<=35000?65:0);
 const detCuneo=R=>R<=20000||R>40000?0:R<=32000?1000:1000*(40000-R)/8000;
 // riga della qualifica con gli importi del contratto scelto
 const fascia=n=>n>=32?3:n>=27?2:n>=17?1:0;
 const riga2=p=>{const q=T.q[p.q];if(!p.vecchio)return q;const[i,...o]=T.vecchio.q[p.q];return[q[0],q[1],i,q[3],...o]};
 function calcola(p,m,imp={}){
+ const anno=+(p.anno||T.nuovoDal.slice(0,4));
  const q=riga2(p),qs=riga2({...p,vecchio:p.vecchio||p.oreVecchie}),base=r2(q[1]*(p.vecchio?T.vecchio.punto:T.punto)/12),ivc=p.vecchio?r2(base*T.vecchio.ivc):0,stip=r2(base+ivc),ip=q[2],af=r2(T.af[q[3]][p.anni]/12),fisso=r2(stip+ip+af),comp=[["Stipendio",base]];if(ivc)comp.push(["Indennità di vacanza contrattuale",ivc]);comp.push(["Indennità pensionabile",ip]);
  if(af)comp.push(["Assegno funzionale",af]);
  // acc = servizi pagati con lo stipendio, sp = servizi pagati a parte con emissione speciale, es = quota esente di ciascuno
@@ -185,9 +188,9 @@ function calcola(p,m,imp={}){
  const magg=r2(stip*T.magg*pc*mens);
  const impF=fisso*(1-pc)-(stip+af)*T.tfs-stip*T.magg*pc,R=impF*13+((p.media||tutto-fesi)*12+fesi)*(1-pc);
  // fisso: scaglioni riportati a mese; accessorio e tredicesima: aliquota massima raggiunta nell'anno, come sul cedolino
- const lorda=r2(irpef(impF*12)/12+(ac*(1-pc)+(tred?impF:0))*aliq(R)),dl=r2(detLav(R)/12),dc=r2(detCuneo(R)/12),da=p.det||0,netta=r2(Math.max(0,lorda-dl-dc-da));
+ const lorda=r2(irpef(impF*12,anno)/12+(ac*(1-pc)+(tred?impF:0))*aliq(R,anno)),dl=r2(detLav(R)/12),dc=r2(detCuneo(R)/12),da=p.det||0,netta=r2(Math.max(0,lorda-dl-dc-da));
  const lordo=r2(fisso+acc.t+tred),netto=r2(lordo-pens-cred-magg-tfs-netta-(p.add||0)-(p.trat||0));
- let parte=null;if(sp.t){const b=r2(sp.t-sp.es),contr=r2(r2(b*T.pens)+r2(b*T.cred)),tasse=r2((b-contr)*aliq(R));parte={comp:sp.comp,lordo:sp.t,contr,tasse,netto:r2(sp.t-contr-tasse)}}
+ let parte=null;if(sp.t){const b=r2(sp.t-sp.es),contr=r2(r2(b*T.pens)+r2(b*T.cred)),tasse=r2((b-contr)*aliq(R,anno-1));parte={comp:sp.comp,lordo:sp.t,contr,tasse,netto:r2(sp.t-contr-tasse)}}
  return{comp,lordo,fisso,acc:acc.t,pens,cred,magg,tfs,lorda,dl,dc,da,netta,R,netto,parte}}
 // CALENDARIO. Date come testo AAAA-MM-GG, sempre in UTC per evitare salti con l'ora legale.
 const piu=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
@@ -243,7 +246,7 @@ const num=s=>{const x=parseFloat(String(s).replace(",","."));return x>0?x:0};
 const d=new Date(),ora=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
 let S={p:{q:0,anni:0,serv:0,media:0,add:0,det:0,trat:0},imp:{},mesi:{},c:{q:[],gg:{},u:{est:false,ct:false,bp:true}},mese:ora<"2027-01"?"2027-01":ora,tab:"mese"},ris;
 // profilo del mese scelto: contratto in vigore, addizionali e trattenute se scritte per quel mese
-const P=()=>{const m=M(),o=S.p.vecchio||MC()<T.nuovoDal;return{...S.p,vecchio:!!S.p.vecchio||S.mese<T.nuovoDal,oreVecchie:o,add:m.add??S.p.add,trat:m.trat??S.p.trat}};
+const P=()=>{const m=M(),o=S.p.vecchio||MC()<T.nuovoDal;return{...S.p,anno:S.mese.slice(0,4),vecchio:!!S.p.vecchio||S.mese<T.nuovoDal,oreVecchie:o,add:m.add??S.p.add,trat:m.trat??S.p.trat}};
 const ORE=()=>riga2({...S.p,vecchio:P().oreVecchie});
 const RIGHE=()=>[["sf","Straordinario feriale","ore",ORE()[4]],["sn","Straordinario notturno o festivo","ore",ORE()[5]],["sx","Straordinario notturno festivo","ore",ORE()[6]],...T.ind.map(([k,n,u,v,f])=>[k,n,u,S.imp[k]??v,f])];
 // gruppi della scheda Servizi e del riepilogo dei turni; con * il gruppo è richiudibile
